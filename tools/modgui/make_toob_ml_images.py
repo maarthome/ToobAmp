@@ -134,7 +134,7 @@ def draw(ctx):
     ctx.move_to(206, 66)
     ctx.show_text("BluesJR")
 
-    group(ctx, 80, 142, 478, 146, "EQ")
+    group(ctx, 80, 142, 502, 146, "EQ")
     cell(ctx, 92, 152, "BASS", "0.50", 0)
     cell(ctx, 188, 152, "MID", "0.50", 0)
     cell(ctx, 284, 152, "TREBLE", "0.50", 0)
@@ -162,13 +162,14 @@ def draw(ctx):
         ctx.move_to(379, y)
         ctx.line_to(537, y)
         ctx.stroke()
-    for f, label in ((100, "100"), (300, "300"), (1000, "1k"), (3000, "3k"), (10000, "10k")):
-        text(ctx, label, fx(f), 263, 9, (0xa9 / 255,) * 3)
+    for f, label in ((100, "100"), (300, "300"), (1000, "1k"), (3000, "3k"), (10000, "10k"), (20000, "20k")):
+        text(ctx, label, fx(f), 265, 9, (0xa9 / 255,) * 3)
+    text(ctx, "Hz", 458, 277, 9, (0x7d / 255,) * 3)
     for y, label in ((156, "+20"), (202, "0 dB"), (248, "-20")):
         ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
         ctx.set_font_size(9)
         w = ctx.text_extents(label)[2]
-        text(ctx, label, 541 + w / 2, y + 3, 9, (0xa9 / 255,) * 3)
+        text(ctx, label, 545 + w / 2, y + 3, 9, (0xa9 / 255,) * 3)
     ctx.set_source_rgb(0x3d / 255, 0x3d / 255, 0x3d / 255)
     ctx.set_line_width(1)
     ctx.move_to(379, 202.5)

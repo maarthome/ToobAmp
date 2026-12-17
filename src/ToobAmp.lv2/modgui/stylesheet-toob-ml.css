@@ -265,7 +265,7 @@
 
 .toob-ml .toob-plot-freqs {
     left: 378px;
-    top: 252px;
+    top: 254px;
     width: 160px;
     height: 12px;
 }
@@ -276,16 +276,19 @@
     transform: translateX(-50%);
 }
 
-.toob-ml .toob-plot-freqs em {
+.toob-ml .toob-plot-hz {
     position: absolute;
-    right: 0;
-    top: 0;
-    font-style: normal;
+    left: 378px;
+    top: 268px;
+    width: 160px;
+    text-align: center;
+    font-size: 9px;
+    line-height: 11px;
     color: #7d7d7d;
 }
 
 .toob-ml .toob-plot-dbs {
-    left: 541px;
+    left: 545px;
     top: 155px;
     width: 26px;
     height: 95px;
@@ -390,6 +393,7 @@
 .toob-ml .toob-model,
 .toob-ml .toob-plot,
 .toob-ml .toob-plot-freqs,
+.toob-ml .toob-plot-hz,
 .toob-ml .toob-plot-dbs,
 .toob-ml .toob-vu,
 .toob-ml .toob-footer,
