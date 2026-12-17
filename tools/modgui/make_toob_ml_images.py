@@ -80,7 +80,7 @@ def knob(ctx, cx, cy, angle_deg):
 
 def cell(ctx, left, top, label, value, angle):
     cx = left + 50
-    text(ctx, label, cx, top + 10, 10, LABEL)
+    text(ctx, label, cx, top + 10, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
     knob(ctx, cx, top + 16 + 30, angle)
     ctx.set_source_rgb(*LINE)
     ctx.set_line_width(1)
@@ -123,7 +123,7 @@ def draw(ctx):
 
     # model selector and preset selector: rounded boxes, 244 wide, label above each
     def field(label, top, shown, arrow, name):
-        text(ctx, label, 272, top - 4, 10, LABEL)
+        text(ctx, label, 272, top - 4, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
         rounded(ctx, 150.5, top + 0.5, 243, 23, 4)
         ctx.set_source_rgb(0x26 / 255, 0x26 / 255, 0x26 / 255)
         ctx.fill_preserve()
@@ -211,7 +211,7 @@ def draw(ctx):
     cell(ctx, 370, 322, "SAGF", "13.0hz", -45)
 
     # on / off switch (shown "on")
-    text(ctx, "ON/OFF", 614, 24, 10, LABEL)
+    text(ctx, "ON/OFF", 614, 24, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
     rounded(ctx, 591.5, 48.5, 45, 23, 11.5)
     ctx.set_source_rgb(0x1d / 255, 0x4f / 255, 0x1f / 255)
     ctx.fill_preserve()

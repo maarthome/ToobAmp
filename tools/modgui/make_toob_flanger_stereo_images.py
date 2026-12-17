@@ -39,7 +39,7 @@ def draw(ctx):
         cell(ctx, 12 + 100 * i, 14, name, value, angle)
 
     # on / off switch (shown "on")
-    text(ctx, "ON/OFF", 558, 24, 10, LABEL)
+    text(ctx, "ON/OFF", 558, 24, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
     rounded(ctx, 535.5, 48.5, 45, 23, 11.5)
     ctx.set_source_rgb(0x1d / 255, 0x4f / 255, 0x1f / 255)
     ctx.fill_preserve()
