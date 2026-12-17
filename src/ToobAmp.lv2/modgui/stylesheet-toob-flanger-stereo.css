@@ -233,8 +233,8 @@
 
 .toob-flanger-stereo .toob-preset {
     position: absolute;
-    left: 462px;
-    top: 160px;
+    left: 0;
+    top: 14px;
     width: 136px;
     height: 24px;
     z-index: 100;
@@ -249,7 +249,7 @@
     border: 1px solid #5a5a5a;
     border-radius: 4px;
     background: #262626 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23b4b4b4' stroke-width='1.6'/></svg>") no-repeat right 7px center;
-    font-size: 12px;
+    font-size: 14px;
     color: #ededed;
     white-space: nowrap;
     overflow: hidden;
@@ -281,7 +281,7 @@
     padding: 0 8px;
     height: 24px;
     line-height: 24px;
-    font-size: 12px;
+    font-size: 14px;
     color: #e0e0e0;
     white-space: nowrap;
     overflow: hidden;
@@ -322,4 +322,30 @@
 
 .toob-flanger-stereo .toob-preset-save.toob-visible {
     display: block;
+}
+
+.toob-flanger-stereo .toob-preset-group {
+    position: absolute;
+    left: 462px;
+    top: 152px;
+    width: 136px;
+    text-align: center;
+    z-index: 100;
+    pointer-events: none;
+}
+
+/* the preset field is the same box as in ToobML: same height, border and font */
+.toob-flanger-stereo .toob-preset-name {
+    box-sizing: border-box !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-right: 22px !important;
+    line-height: 22px !important;
+    font-size: 14px !important;
+    border: 1px solid #5a5a5a !important;
+    border-radius: 4px !important;
 }

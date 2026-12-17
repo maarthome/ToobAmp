@@ -73,6 +73,26 @@ def draw(ctx):
     ctx.move_to(318, H - 48 + 13 + 15)
     ctx.show_text("made by Robin Davies")
 
+    # preset field: label above, rounded box with the down arrow (same box as ToobML)
+    text(ctx, "PRESET", 530, 162, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
+    rounded(ctx, 462.5, 166.5, 135, 23, 4)
+    ctx.set_source_rgb(0x26 / 255, 0x26 / 255, 0x26 / 255)
+    ctx.fill_preserve()
+    ctx.set_source_rgb(0x5a / 255, 0x5a / 255, 0x5a / 255)
+    ctx.set_line_width(1)
+    ctx.stroke()
+    ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(14)
+    ctx.set_source_rgb(0xed / 255, 0xed / 255, 0xed / 255)
+    ctx.move_to(530 - ctx.text_extents("Default")[4] / 2, 166 + 16)
+    ctx.show_text("Default")
+    ctx.set_source_rgb(*LABEL)
+    ctx.set_line_width(1.6)
+    ctx.move_to(578, 166 + 9)
+    ctx.line_to(582, 166 + 13)
+    ctx.line_to(586, 166 + 9)
+    ctx.stroke()
+
 
 def render(path, width, height):
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
