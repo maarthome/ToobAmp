@@ -329,8 +329,9 @@
     z-index: 30;
 }
 
+/* above the knobs, so the open list covers them */
 .toob-ml .toob-model-slot {
-    z-index: 30;
+    z-index: 100;
 }
 
 /* ---------------- folder browsing ---------------- */
