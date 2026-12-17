@@ -18,8 +18,8 @@ each plugin's Cairo UI.
 
 ## Conventions for every plugin GUI
 
-- **Presets**: a drop-down in the footer (`mod-role="presets"`). It lists `effect.presets`, opens upwards,
-  and loads a preset by firing `change` with the preset URI as its value. The current preset shows its name.
+- **Presets**: a drop-down (footer, or under the model box in ToobML) (`mod-role="presets"`). It lists `effect.presets`, opens upwards,
+  and loads a preset by firing `change` with the preset URI as its value. The current preset shows its name, with "*** " in front once a value or the model was changed by hand.
 
 * **Credit line.** The footer shows the plugin's logo followed by "made by Robin Davies": the
   plugin's logo (the SVGs in `src/resources/`, copied into `modgui/img/`) followed

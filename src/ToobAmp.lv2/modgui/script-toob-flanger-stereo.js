@@ -69,6 +69,55 @@ function (event, funcs)
     // Presets. mod-ui puts the plugin's presets in the list; it loads one when the
     // mod-role="presets" element fires "change" with the preset URI as its value, and
     // marks the current one with the class "selected" (also when it was loaded elsewhere).
+    // Once a value or selection differs from what the preset set, "*** " is put before its name.
+    var OUTPUT_PORTS = ['lfo'];   // meters etc.: they move on their own
+    var SETTLE_MS = 1500;     // a preset load sends a burst of changes; they don't count as edits
+
+    function preset_state (icon)
+    {
+        var box = icon.find ('[mod-role=presets]');
+        var st = box.data ('toob-state');
+        if (!st) {
+            st = { values: {}, baseline: {}, settle: 0, dirty: false, name: '' };
+            box.data ('toob-state', st);
+        }
+        return st;
+    }
+
+    function show_preset (icon)
+    {
+        var st = preset_state (icon);
+        icon.find ('[toob-role=preset-name]').text (st.name ? ((st.dirty ? '*** ' : '') + st.name) : 'Presets');
+    }
+
+    // called for every value mod-ui reports (start and change events)
+    function track_change (icon, key, value)
+    {
+        var st = preset_state (icon), now = new Date ().getTime ();
+        value = String (value);
+        st.values[key] = value;
+        if (OUTPUT_PORTS.indexOf (key) >= 0) { return; }
+        if (now < st.settle || st.baseline === null) {
+            // still loading (or first values after start): this is the preset's own state
+            st.baseline = {};
+            for (var k in st.values) { st.baseline[k] = st.values[k]; }
+        } else if (!(key in st.baseline)) {
+            st.baseline[key] = value;      // first report of this value
+        } else if (st.baseline[key] !== value) {
+            if (st.name && !st.dirty) { st.dirty = true; show_preset (icon); }
+        }
+    }
+
+    function preset_loaded (icon, name)
+    {
+        var st = preset_state (icon);
+        st.name = name;
+        st.dirty = false;
+        st.baseline = null;
+        st.settle = new Date ().getTime () + SETTLE_MS;
+        show_preset (icon);
+    }
+
     function setup_presets (icon)
     {
         var box   = icon.find ('[mod-role=presets]');
@@ -77,12 +126,8 @@ function (event, funcs)
         if (box.length == 0) { return; }
         if (box.data ('toob-ready')) { return; }
         box.data ('toob-ready', true);
+        preset_state (icon);
 
-        function show_current ()
-        {
-            var sel = list.find ('.selected');
-            if (sel.length > 0) { name.text (sel.first ().text ()); }
-        }
         function close_list () { list.removeClass ('toob-open'); }
 
         name.on ('click', function (e) {
@@ -93,26 +138,41 @@ function (event, funcs)
             e.stopPropagation ();
             var item = $(this);
             box[0].value = item.attr ('mod-uri');
-            box.trigger ('change');
             list.find ('.selected').removeClass ('selected');
             item.addClass ('selected');
-            name.text (item.text ());
+            preset_loaded (icon, item.text ());
+            box.trigger ('change');
             close_list ();
         });
         // click anywhere else closes the list
         $(document).on ('click', function (e) {
             if ($(e.target).closest (box).length == 0) { close_list (); }
         });
+        // a preset that mod-ui marks as current (loaded elsewhere, or restored with the pedalboard)
+        function follow ()
+        {
+            var sel = list.find ('.selected');
+            if (sel.length > 0 && sel.first ().text () != preset_state (icon).name) {
+                preset_loaded (icon, sel.first ().text ());
+            }
+        }
         if (window.MutationObserver) {
             list.find ('[mod-role=enumeration-option]').each (function () {
-                new MutationObserver (show_current).observe (this, { attributes: true, attributeFilter: ['class'] });
+                new MutationObserver (follow).observe (this, { attributes: true, attributeFilter: ['class'] });
             });
         }
-        show_current ();
+        follow ();
     }
 
     if (event.type == 'start') {
         try { setup_presets (event.icon); } catch (e) { }
         try { setup_value_fields (event.icon); } catch (e) { }
+        if (event.ports) {
+            for (var i = 0; i < event.ports.length; i++) {
+                track_change (event.icon, event.ports[i].symbol, event.ports[i].value);
+            }
+        }
+    } else if (event.type == 'change') {
+        track_change (event.icon, event.uri || event.symbol, event.value);
     }
 }

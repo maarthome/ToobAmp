@@ -25,6 +25,20 @@
             <div class="toob-vu-bar" id="toob-ml-vu"></div>
         </div>
 
+        <!-- presets: mod-ui lists the plugin's presets in effect.presets. Picking one fires a
+             change event on the mod-role="presets" element whose value is the preset URI. -->
+        <div class="toob-preset-group">
+            <span class="toob-label">PRESET</span>
+            <div class="toob-preset" mod-role="presets">
+                <div class="toob-preset-name" toob-role="preset-name">Presets</div>
+                <div class="toob-preset-list" toob-role="preset-list">
+                    {{#effect.presets}}
+                    <div class="toob-preset-item" mod-role="enumeration-option" mod-uri="{{uri}}" mod-path="{{path}}">{{label}}</div>
+                    {{/effect.presets}}
+                </div>
+            </div>
+        </div>
+
         <!-- model file browser: same markup as the Ratatouille GUI, so mod-ui and
              the pi-Stomp display both list user files of the declared types -->
         <div class="toob-model">
@@ -191,16 +205,6 @@
             <span class="toob-credit">made by Robin Davies</span>
         </div>
 
-        <!-- presets: mod-ui lists the plugin's presets in effect.presets. Picking one fires a
-             change event on the mod-role="presets" element whose value is the preset URI. -->
-        <div class="toob-preset" mod-role="presets">
-            <div class="toob-preset-name" toob-role="preset-name">Presets</div>
-            <div class="toob-preset-list" toob-role="preset-list">
-                {{#effect.presets}}
-                <div class="toob-preset-item" mod-role="enumeration-option" mod-uri="{{uri}}" mod-path="{{path}}">{{label}}</div>
-                {{/effect.presets}}
-            </div>
-        </div>
 
     </div>
 
