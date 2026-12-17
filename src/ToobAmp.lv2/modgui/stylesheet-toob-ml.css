@@ -329,6 +329,54 @@
     vector-effect: non-scaling-stroke;
 }
 
+/* ---------------- on / off switch ---------------- */
+
+.toob-ml .toob-switch {
+    position: absolute;
+    width: 56px;
+    text-align: center;
+}
+
+.toob-ml .toob-pill {
+    position: relative;
+    z-index: 30;
+    width: 46px;
+    height: 24px;
+    margin: 22px auto 0 auto;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.toob-ml .toob-pill-light {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 1px solid #5a5a5a;
+    border-radius: 12px;
+    background: #262626;
+}
+
+.toob-ml .toob-pill-light i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #8a8a8a;
+}
+
+.toob-ml .toob-pill-light.on {
+    border-color: #35cc38;
+    background: #1d4f1f;
+}
+
+.toob-ml .toob-pill-light.on i {
+    left: 24px;
+    background: #35cc38;
+}
+
 /* ---------------- footer ---------------- */
 
 .toob-ml .toob-footer {
@@ -387,6 +435,7 @@
 }
 
 .toob-ml .toob-cell,
+.toob-ml .toob-switch,
 .toob-ml .toob-label,
 .toob-ml .toob-group,
 .toob-ml .toob-group-title,
