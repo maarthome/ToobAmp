@@ -34,7 +34,8 @@ each plugin's Cairo UI.
 * **Response plots.** A plot the native UI fills from an atom port cannot be read by a
   modgui, so draw it in the script from the knob values, using the same maths as the
   DSP (ToobML: `toob_response_db` in `script-toob-ml.js`, checked against the plugin's
-  C++ to 0.0000 dB). Update it on every `change` event for those knobs.
+  C++ to 0.0000 dB). Update it on every `change` event for those knobs. Give it axes: a log frequency grid
+  with labels (100, 300, 1k, 3k, 10k) under it and dB labels at its side.
 * **Editing a value.** A click selects the whole value (highlighted); the first digit, dot or minus typed clears the
   old value, and Esc cancels the edit and restores the original (`setup_value_fields`).
 * **Audio jacks.** Use the standard `mod-pedal-input` / `mod-pedal-output` wrappers

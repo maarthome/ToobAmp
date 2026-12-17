@@ -237,11 +237,72 @@
 
 .toob-ml .toob-plot-grid {
     position: absolute;
-    left: 0; top: 0; right: 0; bottom: 0;
-    background-image: repeating-linear-gradient(
-        to right,
-        #2d2d2d 0px, #2d2d2d 1px,
-        transparent 1px, transparent 7px);
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.toob-ml .toob-grid-minor {
+    stroke: #232323;
+    stroke-width: 1;
+}
+
+.toob-ml .toob-grid-major {
+    stroke: #3a3a3a;
+    stroke-width: 1;
+}
+
+/* scales around the plot (the plot is at left 378, top 155, 160 x 95) */
+.toob-ml .toob-plot-freqs,
+.toob-ml .toob-plot-dbs {
+    position: absolute;
+    font-size: 9px;
+    line-height: 11px;
+    color: #a9a9a9;
+    white-space: nowrap;
+}
+
+.toob-ml .toob-plot-freqs {
+    left: 378px;
+    top: 252px;
+    width: 160px;
+    height: 12px;
+}
+
+.toob-ml .toob-plot-freqs span {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+}
+
+.toob-ml .toob-plot-freqs em {
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-style: normal;
+    color: #7d7d7d;
+}
+
+.toob-ml .toob-plot-dbs {
+    left: 541px;
+    top: 155px;
+    width: 26px;
+    height: 95px;
+}
+
+.toob-ml .toob-plot-dbs span {
+    position: absolute;
+    left: 0;
+    transform: translateY(-50%);
+}
+
+.toob-ml .toob-plot-dbs em {
+    position: absolute;
+    left: 0;
+    top: 96px;
+    font-style: normal;
+    color: #7d7d7d;
 }
 
 .toob-ml .toob-plot-curve {
@@ -291,7 +352,7 @@
 
 .toob-ml .toob-credit {
     position: absolute;
-    left: 134px;
+    left: 146px;
     top: 13px;
     font-size: 14px;
     line-height: 20px;
@@ -328,6 +389,8 @@
 .toob-ml .toob-group-title,
 .toob-ml .toob-model,
 .toob-ml .toob-plot,
+.toob-ml .toob-plot-freqs,
+.toob-ml .toob-plot-dbs,
 .toob-ml .toob-vu,
 .toob-ml .toob-footer,
 .toob-ml .toob-logo,

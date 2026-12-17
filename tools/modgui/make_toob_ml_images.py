@@ -143,12 +143,32 @@ def draw(ctx):
     ctx.set_source_rgb(0, 0, 0)
     ctx.rectangle(378, 155, 160, 95)
     ctx.fill()
-    ctx.set_source_rgb(0x2d / 255, 0x2d / 255, 0x2d / 255)
+    lo, hi = math.log(30), math.log(22050)
+    def fx(f):
+        return 379 + 158 * (math.log(f) - lo) / (hi - lo)
     ctx.set_line_width(1)
-    for x in range(382, 538, 7):
-        ctx.move_to(x + 0.5, 155)
-        ctx.line_to(x + 0.5, 250)
-    ctx.stroke()
+    for dec in (10, 100, 1000, 10000):
+        for m in range(1, 10):
+            f = m * dec
+            if f < 30 or f > 22050:
+                continue
+            c = 0x3a / 255 if m == 1 else 0x23 / 255
+            ctx.set_source_rgb(c, c, c)
+            ctx.move_to(round(fx(f)) + 0.5, 156)
+            ctx.line_to(round(fx(f)) + 0.5, 249)
+            ctx.stroke()
+    ctx.set_source_rgb(0x23 / 255, 0x23 / 255, 0x23 / 255)
+    for y in (178.25, 224.75):
+        ctx.move_to(379, y)
+        ctx.line_to(537, y)
+        ctx.stroke()
+    for f, label in ((100, "100"), (300, "300"), (1000, "1k"), (3000, "3k"), (10000, "10k")):
+        text(ctx, label, fx(f), 263, 9, (0xa9 / 255,) * 3)
+    for y, label in ((156, "+20"), (202, "0 dB"), (248, "-20")):
+        ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        ctx.set_font_size(9)
+        w = ctx.text_extents(label)[2]
+        text(ctx, label, 541 + w / 2, y + 3, 9, (0xa9 / 255,) * 3)
     ctx.set_source_rgb(0x3d / 255, 0x3d / 255, 0x3d / 255)
     ctx.set_line_width(1)
     ctx.move_to(379, 202.5)
@@ -190,7 +210,7 @@ def draw(ctx):
     ctx.select_font_face("sans-serif", cairo.FONT_SLANT_ITALIC, cairo.FONT_WEIGHT_NORMAL)
     ctx.set_font_size(14)
     ctx.set_source_rgb(*LABEL)
-    ctx.move_to(134, H - 48 + 13 + 15)
+    ctx.move_to(146, H - 48 + 13 + 15)
     ctx.show_text("made by Robin Davies")
 
 
