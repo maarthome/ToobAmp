@@ -268,6 +268,18 @@
     width: 244px;
 }
 
+
+/* an open list goes in front of the boxes that come after it */
+.toob-tremolo .toob-file-slot:hover,
+.toob-tremolo .toob-file-slot:focus-within,
+.toob-tremolo .toob-file-slot:has(.toob-open),
+.toob-tremolo .toob-select:hover,
+.toob-tremolo .toob-select:has(.toob-open),
+.toob-tremolo .toob-cell:hover,
+.toob-tremolo .toob-cell:has(.toob-open) {
+    z-index: 200 !important;
+}
+
 /* ---------------- on / off switch ---------------- */
 
 .toob-tremolo .toob-switch {
@@ -355,14 +367,14 @@
     cursor: pointer;
 }
 
-/* the list opens upwards, over the controls */
+/* the list opens downwards, under the box */
 .toob-tremolo .toob-preset-list {
     display: none;
     position: absolute;
     left: 0;
-    bottom: 26px;
+    top: 26px;
     width: 100%;
-    max-height: 90px;
+    max-height: 132px;
     overflow-y: auto;
     box-sizing: border-box;
     border: 1px solid #5a5a5a;
@@ -466,9 +478,12 @@
 
 /* ---------------- audio jacks ---------------- */
 
-.toob-tremolo .mod-pedal-input,
+.toob-tremolo .mod-pedal-input {
+    top: 37px !important;
+}
+
 .toob-tremolo .mod-pedal-output {
-    top: 78px;
+    top: 37px !important;
 }
 
 /* ---------------- dragging ---------------- */

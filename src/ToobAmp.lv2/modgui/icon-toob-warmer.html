@@ -6,9 +6,13 @@
              Both need the class mod-drag-handle; the controls sit above it. -->
         <div mod-role="drag-handle" class="mod-drag-handle toob-drag-handle"></div>
 
-        <div class="toob-frame" style="left:12px; top:14px; width:616px; height:148px;"><span class="toob-frame-title">Wave Shaper</span></div>
+        <div class="toob-frame" style="left:12px; top:14px; width:816px; height:148px;"><span class="toob-frame-title">Wave Shaper</span></div>
 
-        <div class="toob-cell" style="left:20px; top:42px;">
+        <div class="toob-plot-cell" style="left:28px; top:50px; width:184px; height:100px;">
+            <canvas class="toob-plot" toob-role="response" width="368" height="200"></canvas>
+        </div>
+
+        <div class="toob-cell" style="left:220px; top:42px;">
             <span class="toob-label">TRIM</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="trim1"
                  mod-widget="film" mod-widget-rotation="270">
@@ -21,7 +25,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="trim1"></div>
         </div>
 
-        <div class="toob-cell" style="left:120px; top:42px;">
+        <div class="toob-cell" style="left:320px; top:42px;">
             <span class="toob-label">LO CUT</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="locut1"
                  mod-widget="film" mod-widget-rotation="270">
@@ -34,7 +38,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="locut1"></div>
         </div>
 
-        <div class="toob-cell" style="left:220px; top:42px;">
+        <div class="toob-cell" style="left:420px; top:42px;">
             <span class="toob-label">HI CUT</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="hicut1"
                  mod-widget="film" mod-widget-rotation="270">
@@ -47,7 +51,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="hicut1"></div>
         </div>
 
-        <div class="toob-cell" style="left:320px; top:42px;">
+        <div class="toob-cell" style="left:520px; top:42px;">
             <span class="toob-label">SHAPE</span>
             <div class="toob-select" mod-role="input-control-port" mod-port-symbol="shape1" mod-widget="custom-select">
                 <div class="toob-select-value" mod-role="input-control-value" mod-port-symbol="shape1"></div>
@@ -58,7 +62,7 @@
             </div>
         </div>
 
-        <div class="toob-cell" style="left:420px; top:42px;">
+        <div class="toob-cell" style="left:620px; top:42px;">
             <span class="toob-label">GAIN</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="gain1"
                  mod-widget="film" mod-widget-rotation="270">
@@ -71,7 +75,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="gain1"></div>
         </div>
 
-        <div class="toob-cell" style="left:520px; top:42px;">
+        <div class="toob-cell" style="left:720px; top:42px;">
             <span class="toob-label">BIAS</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="bias1"
                  mod-widget="film" mod-widget-rotation="270">
@@ -84,7 +88,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="bias1"></div>
         </div>
 
-        <div class="toob-cell" style="left:634px; top:14px;">
+        <div class="toob-cell" style="left:12px; top:168px;">
             <span class="toob-label">MASTER</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="master"
                  mod-widget="film" mod-widget-rotation="270">
@@ -99,7 +103,7 @@
 
         <!-- on / off: mod-ui's own bypass control. Its light gets the class "on" while
              the plugin is active and "off" while it is bypassed. -->
-        <div class="toob-switch" style="left:790px; top:14px;">
+        <div class="toob-switch" style="left:884px; top:14px;">
             <span class="toob-label">ON/OFF</span>
             <div class="toob-pill" mod-role="bypass" title="On / off">
                 <div class="toob-pill-light" mod-role="bypass-light"><i></i></div>
@@ -123,8 +127,7 @@
 
         <!-- footer -->
         <div class="toob-footer">
-            <div class="toob-mark"></div>
-            <span class="toob-title">TooB Warmer</span>
+            <div class="toob-logo"></div>
             <span class="toob-credit">made by Robin Davies</span>
         </div>
 

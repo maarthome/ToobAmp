@@ -258,8 +258,24 @@ function (event, funcs)
         g.fillRect (0, 0, PW, PH);
         var lnL = Math.log (PLOT.xLeft), lnR = Math.log (PLOT.xRight);
         var fx = function (f) { return (Math.log (f) - lnL) / (lnR - lnL) * PW; };
-        var span = PLOT.yTop - PLOT.yBottom;
-        var fy = function (db) { return (PLOT.yTop - db) / span * PH; };
+        // the level range grows (in 10 dB steps) when the curve would leave the window
+        var top = PLOT.yTop, bottom = PLOT.yBottom, ds = [];
+        if (fn) {
+            var hi = -1000, lo = 1000;
+            for (var qx = 0; qx <= PW; qx += 2) {
+                var qd = fn (Math.exp (lnL + (lnR - lnL) * qx / PW));
+                if (!(qd > -200)) qd = -200;
+                ds.push (qd);
+                if (qd > -200) { if (qd > hi) hi = qd; if (qd < lo) lo = qd; }
+            }
+            if (hi > -1000) {
+                top = Math.min (60, Math.max (top, Math.ceil (hi / 10) * 10));
+                bottom = Math.max (-90, Math.min (bottom, Math.floor (lo / 10) * 10));
+            }
+        }
+        var span = top - bottom, step = span > 60 ? 20 : 10;
+        while (span / step * 14 * SC > PH) step *= 2;
+        var fy = function (db) { return (top - db) / span * PH; };
         g.lineWidth = 1;
         for (var decade = 1; decade <= 10000; decade *= 10) {
             for (var m = 1; m < 10; m++) {
@@ -270,24 +286,23 @@ function (event, funcs)
                 g.beginPath (); g.moveTo (x, 0); g.lineTo (x, PH); g.stroke ();
             }
         }
-        for (var db = Math.ceil (PLOT.yBottom / 10) * 10; db <= PLOT.yTop; db += 10) {
+        for (var db = Math.ceil (bottom / step) * step; db <= top; db += step) {
             var y = Math.round (fy (db)) + 0.5;
             g.strokeStyle = db == 0 ? '#3d3d3d' : '#232323';
             g.beginPath (); g.moveTo (0, y); g.lineTo (PW, y); g.stroke ();
         }
-        g.strokeStyle = '#35cc38';
-        g.lineWidth = 2 * SC;
-        g.lineJoin = 'round';
-        g.beginPath ();
-        for (var px = 0; px <= PW; px += 2) {
-            var fr = Math.exp (lnL + (lnR - lnL) * px / PW);
-            var d = fn (fr);
-            if (!(d > -200)) d = -200;
-            var py = fy (d);
-            if (py < -4) py = -4; else if (py > PH + 4) py = PH + 4;
-            if (px == 0) g.moveTo (px, py); else g.lineTo (px, py);
+        if (fn) {
+            g.strokeStyle = '#35cc38';
+            g.lineWidth = 2 * SC;
+            g.lineJoin = 'round';
+            g.beginPath ();
+            for (var px = 0, k = 0; px <= PW; px += 2, k++) {
+                var py = fy (ds[k]);
+                if (py < -4) py = -4; else if (py > PH + 4) py = PH + 4;
+                if (px == 0) g.moveTo (px, py); else g.lineTo (px, py);
+            }
+            g.stroke ();
         }
-        g.stroke ();
         // the window's border, over the curve
         g.strokeStyle = '#2a2a2a';
         g.lineWidth = 1;
@@ -308,7 +323,7 @@ function (event, funcs)
         plot_font (g, 9, '#a9a9a9');
         g.textAlign = 'left';
         g.textBaseline = 'middle';
-        for (var l = Math.ceil (PLOT.yBottom / 10) * 10; l <= PLOT.yTop; l += 10) {
+        for (var l = Math.ceil (bottom / step) * step; l <= top; l += step) {
             var ly = Math.min (PH - 5 * SC, Math.max (5 * SC, fy (l)));
             g.fillText (l == 0 ? '0 dB' : (l > 0 ? '+' + l : '' + l), PW + 5 * SC, ly);
         }

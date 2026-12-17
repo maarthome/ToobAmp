@@ -268,6 +268,18 @@
     width: 244px;
 }
 
+
+/* an open list goes in front of the boxes that come after it */
+.toob-convolution-reverb-stereo .toob-file-slot:hover,
+.toob-convolution-reverb-stereo .toob-file-slot:focus-within,
+.toob-convolution-reverb-stereo .toob-file-slot:has(.toob-open),
+.toob-convolution-reverb-stereo .toob-select:hover,
+.toob-convolution-reverb-stereo .toob-select:has(.toob-open),
+.toob-convolution-reverb-stereo .toob-cell:hover,
+.toob-convolution-reverb-stereo .toob-cell:has(.toob-open) {
+    z-index: 200 !important;
+}
+
 /* ---------------- on / off switch ---------------- */
 
 .toob-convolution-reverb-stereo .toob-switch {
@@ -355,14 +367,14 @@
     cursor: pointer;
 }
 
-/* the list opens upwards, over the controls */
+/* the list opens downwards, under the box */
 .toob-convolution-reverb-stereo .toob-preset-list {
     display: none;
     position: absolute;
     left: 0;
-    bottom: 26px;
+    top: 26px;
     width: 100%;
-    max-height: 90px;
+    max-height: 132px;
     overflow-y: auto;
     box-sizing: border-box;
     border: 1px solid #5a5a5a;
@@ -441,6 +453,18 @@
     background-size: 360px 36px;
 }
 
+.toob-convolution-reverb-stereo .toob-variant {
+    position: absolute;
+    left: 371px;
+    top: 9px;
+    font-size: 17px;
+    line-height: 28px;
+    font-weight: 500;
+    font-style: italic;
+    color: #b4b4b4;
+    white-space: nowrap;
+}
+
 .toob-convolution-reverb-stereo .toob-credit {
     position: absolute;
     left: 375px;
@@ -454,9 +478,12 @@
 
 /* ---------------- audio jacks ---------------- */
 
-.toob-convolution-reverb-stereo .mod-pedal-input,
+.toob-convolution-reverb-stereo .mod-pedal-input {
+    top: 121px !important;
+}
+
 .toob-convolution-reverb-stereo .mod-pedal-output {
-    top: 162px;
+    top: 121px !important;
 }
 
 /* ---------------- dragging ---------------- */

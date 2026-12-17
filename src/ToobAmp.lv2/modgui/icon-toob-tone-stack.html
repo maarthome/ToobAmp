@@ -6,9 +6,13 @@
              Both need the class mod-drag-handle; the controls sit above it. -->
         <div mod-role="drag-handle" class="mod-drag-handle toob-drag-handle"></div>
 
-        <div class="toob-frame" style="left:12px; top:14px; width:216px; height:260px;"><span class="toob-frame-title">EQ</span></div>
+        <div class="toob-frame" style="left:12px; top:14px; width:516px; height:148px;"><span class="toob-frame-title">EQ</span></div>
 
-        <div class="toob-cell" style="left:20px; top:42px;">
+        <div class="toob-plot-cell" style="left:28px; top:50px; width:184px; height:100px;">
+            <canvas class="toob-plot" toob-role="response" width="368" height="200"></canvas>
+        </div>
+
+        <div class="toob-cell" style="left:220px; top:42px;">
             <span class="toob-label">BASS</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="bass"
                  mod-widget="film" mod-widget-rotation="270">
@@ -21,7 +25,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="bass"></div>
         </div>
 
-        <div class="toob-cell" style="left:120px; top:42px;">
+        <div class="toob-cell" style="left:320px; top:42px;">
             <span class="toob-label">MID</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="mid"
                  mod-widget="film" mod-widget-rotation="270">
@@ -34,7 +38,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="mid"></div>
         </div>
 
-        <div class="toob-cell" style="left:20px; top:154px;">
+        <div class="toob-cell" style="left:420px; top:42px;">
             <span class="toob-label">TREBLE</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="treble"
                  mod-widget="film" mod-widget-rotation="270">
@@ -47,7 +51,7 @@
             <div class="toob-value" mod-role="input-control-value" mod-port-symbol="treble"></div>
         </div>
 
-        <div class="toob-cell" style="left:234px; top:14px;">
+        <div class="toob-cell" style="left:534px; top:14px;">
             <span class="toob-label">MODEL</span>
             <div class="toob-select" mod-role="input-control-port" mod-port-symbol="ampmodel" mod-widget="custom-select">
                 <div class="toob-select-value" mod-role="input-control-value" mod-port-symbol="ampmodel"></div>
@@ -59,7 +63,7 @@
             </div>
         </div>
 
-        <div class="toob-cell" style="left:234px; top:126px;">
+        <div class="toob-cell" style="left:634px; top:14px;">
             <span class="toob-label">GAIN</span>
             <div class="toob-knob" mod-role="input-control-port" mod-port-symbol="gain"
                  mod-widget="film" mod-widget-rotation="270">
@@ -74,7 +78,7 @@
 
         <!-- on / off: mod-ui's own bypass control. Its light gets the class "on" while
              the plugin is active and "off" while it is bypassed. -->
-        <div class="toob-switch" style="left:390px; top:14px;">
+        <div class="toob-switch" style="left:790px; top:14px;">
             <span class="toob-label">ON/OFF</span>
             <div class="toob-pill" mod-role="bypass" title="On / off">
                 <div class="toob-pill-light" mod-role="bypass-light"><i></i></div>

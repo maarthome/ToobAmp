@@ -111,3 +111,10 @@ Layout: window on top with ON/OFF + PRESET beside it (CabSim style).
 
 Not done: Tone Stack and NAM windows, Power Stage 2 curves, Spectrum, VU bars (need DSP output ports),
 Looper LEDs.
+
+### Layout rules added later
+- File boxes sit inside their titled frame when a plugin has one frame per file (Cab IR).
+- `RIGHT_ABOVE`: ON/OFF + PRESET above a named frame (NAM, Calibration). `STACKED`: one row per section, switch right of the first (Noise Gate). `PLOT_BELOW`: window under the knobs (Spectrum, empty: its data needs a plugin change).
+- Frequency windows grow in 10 dB steps so a curve never leaves the box.
+- Tone Stack window ported from LsNumerics (checked against the C++ to 0.0003 dB); Warmer shows the wave-shaper curve (triode table in `tools/modgui/data/tube_curve.json`).
+- Footer shows (Mono)/(Stereo) for plugins that come in two versions. Sockets are centred per side. Preset list opens downward.

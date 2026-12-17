@@ -219,15 +219,239 @@ function (event, funcs)
         follow ();
     }
 
+    // ---- plot window ----------------------------------------------------------
+    // The plugin's own X11 GUI draws this from a patch property that mod-ui does not
+    // deliver, so it is drawn here from the control values, with the same maths.
+    var PLOT = {"kind": "tonestack", "xLeft": 30.0, "xRight": 22050.0, "yTop": 10.0, "yBottom": -35.0, "defaults": {"bass": 0.5, "mid": 0.5, "treble": 0.5, "ampmodel": 0.0, "gain": 0.0}};
+
+    function plot_values (icon)
+    {
+        var v = icon.data ('toobVals');
+        if (!v) { v = {}; for (var k in PLOT.defaults) { v[k] = PLOT.defaults[k]; } icon.data ('toobVals', v); }
+        return v;
+    }
+
+    function plot_store (icon, key, value)
+    {
+        if (key in PLOT.defaults) {
+            plot_values (icon)[key] = parseFloat (value);
+            plot_redraw (icon);
+        }
+    }
+
+    // The window is drawn like the one on the TooB ML: a black window with a dark grid and a green
+    // curve, the frequency scale (Hz) below it and the level scale (dB) at its right.
+    var SC = 2, RIGHT = 26 * SC, BELOW = 24 * SC;     // the canvas has twice the CSS resolution
+
+    function plot_font (g, size, color)
+    {
+        g.font = (size * SC) + 'px Roboto, Helvetica, Arial, sans-serif';
+        g.fillStyle = color;
+    }
+
+    function plot_curve (icon, canvas, fn)
+    {
+        var W = canvas.width, H = canvas.height, g = canvas.getContext ('2d');
+        var PW = W - RIGHT, PH = H - BELOW;
+        g.clearRect (0, 0, W, H);
+        g.fillStyle = '#000';
+        g.fillRect (0, 0, PW, PH);
+        var lnL = Math.log (PLOT.xLeft), lnR = Math.log (PLOT.xRight);
+        var fx = function (f) { return (Math.log (f) - lnL) / (lnR - lnL) * PW; };
+        // the level range grows (in 10 dB steps) when the curve would leave the window
+        var top = PLOT.yTop, bottom = PLOT.yBottom, ds = [];
+        if (fn) {
+            var hi = -1000, lo = 1000;
+            for (var qx = 0; qx <= PW; qx += 2) {
+                var qd = fn (Math.exp (lnL + (lnR - lnL) * qx / PW));
+                if (!(qd > -200)) qd = -200;
+                ds.push (qd);
+                if (qd > -200) { if (qd > hi) hi = qd; if (qd < lo) lo = qd; }
+            }
+            if (hi > -1000) {
+                top = Math.min (60, Math.max (top, Math.ceil (hi / 10) * 10));
+                bottom = Math.max (-90, Math.min (bottom, Math.floor (lo / 10) * 10));
+            }
+        }
+        var span = top - bottom, step = span > 60 ? 20 : 10;
+        while (span / step * 14 * SC > PH) step *= 2;
+        var fy = function (db) { return (top - db) / span * PH; };
+        g.lineWidth = 1;
+        for (var decade = 1; decade <= 10000; decade *= 10) {
+            for (var m = 1; m < 10; m++) {
+                var f = decade * m;
+                if (f < PLOT.xLeft || f > PLOT.xRight) continue;
+                g.strokeStyle = (m == 1) ? '#3a3a3a' : '#232323';
+                var x = Math.round (fx (f)) + 0.5;
+                g.beginPath (); g.moveTo (x, 0); g.lineTo (x, PH); g.stroke ();
+            }
+        }
+        for (var db = Math.ceil (bottom / step) * step; db <= top; db += step) {
+            var y = Math.round (fy (db)) + 0.5;
+            g.strokeStyle = db == 0 ? '#3d3d3d' : '#232323';
+            g.beginPath (); g.moveTo (0, y); g.lineTo (PW, y); g.stroke ();
+        }
+        if (fn) {
+            g.strokeStyle = '#35cc38';
+            g.lineWidth = 2 * SC;
+            g.lineJoin = 'round';
+            g.beginPath ();
+            for (var px = 0, k = 0; px <= PW; px += 2, k++) {
+                var py = fy (ds[k]);
+                if (py < -4) py = -4; else if (py > PH + 4) py = PH + 4;
+                if (px == 0) g.moveTo (px, py); else g.lineTo (px, py);
+            }
+            g.stroke ();
+        }
+        // the window's border, over the curve
+        g.strokeStyle = '#2a2a2a';
+        g.lineWidth = 1;
+        g.strokeRect (0.5, 0.5, PW - 1, PH - 1);
+        // frequency scale
+        plot_font (g, 9, '#a9a9a9');
+        g.textBaseline = 'top';
+        [30, 100, 300, 1000, 3000, 10000, 20000].forEach (function (f) {
+            if (f < PLOT.xLeft || f > PLOT.xRight) return;
+            var label = f >= 1000 ? (f / 1000) + 'k' : '' + f;
+            if (f == PLOT.xLeft) { g.textAlign = 'left'; g.fillText (label, 1 * SC, PH + 3 * SC); }
+            else { g.textAlign = 'center'; g.fillText (label, fx (f), PH + 3 * SC); }
+        });
+        plot_font (g, 9, '#7d7d7d');
+        g.textAlign = 'center';
+        g.fillText ('Hz', PW / 2, PH + 14 * SC);
+        // level scale
+        plot_font (g, 9, '#a9a9a9');
+        g.textAlign = 'left';
+        g.textBaseline = 'middle';
+        for (var l = Math.ceil (bottom / step) * step; l <= top; l += step) {
+            var ly = Math.min (PH - 5 * SC, Math.max (5 * SC, fy (l)));
+            g.fillText (l == 0 ? '0 dB' : (l > 0 ? '+' + l : '' + l), PW + 5 * SC, ly);
+        }
+    }
+
+    function plot_redraw (icon)
+    {
+        icon.find ('canvas[toob-role=response]').each (function () {
+            try {
+                if (typeof plot_custom == 'function') { plot_custom (this, plot_values (icon)); }
+                else { plot_curve (icon, this, plot_function (plot_values (icon))); }
+            } catch (e) { }
+        });
+        icon.find ('canvas[toob-role=tuner]').each (function () {
+            try { tuner_draw (this, plot_values (icon)); } catch (e) { }
+        });
+    }
+
+    // Tone Stack: the frequency response of the selected model, ported from LsNumerics
+    // (ToneStackFilter.cpp for Bassman / JCM800, BaxandallToneStack.cpp for Baxandall).
+    var TS_FS = 48000;
+
+    function ts_components (c1, c2, c3, r1, r2, r3, r4)
+    {
+        var K = {};
+        K.B1_h = c1*r1; K.B1_m = c3*r3; K.B1_l = c1*r1 + c2*r2; K.B1_c = c1*r3 + c2*r3;
+        K.B2_h = (c1*c2 + c1*c3)*r1*r4;
+        K.B2_m2 = -(c1*c3 + c2*c3)*r3*r3;
+        K.B2_m = (c1*c3)*(r1*r3 + r3*r3) + c2*c3*r3*r3;
+        K.B2_l = (c1*c2)*(r1*r2 + r2*r4) + c1*c3*r2*r4;
+        K.B2_ml = (c1*c3 + c2*c3)*r2*r3;
+        K.B2_c = (c1*c2)*(r1*r3 + r3*r4) + (c1*c3)*r3*r4;
+        K.B3_lm = (r1*r2*r3 + r2*r3*r4);
+        K.B3_m2 = -(r3*r3)*(r1 + r4);
+        K.B3_m = r3*r3*(r1 + r4);
+        K.B3_h = r1*r3*r4;
+        K.B3_mh = -r1*r3*r4;
+        K.B3_lh = r1*r2*r4;
+        K.B3_Scale = c1*c2*c3;
+        K.A1_c = (c1*r1 + c1*r3 + c2*r3 + c3*r4) + c3*r3;
+        K.A1_m = c3*r3;
+        K.A1_l = c1*r2 + c2*r2;
+        K.A2_m = c1*c2*r1*r3 - (c2*c3*r3*r4) + (c2*c3 + c1*c3)*r3*r3;
+        K.A2_lm = (c1*c3 + c2*c3)*r2*r3;
+        K.A2_m2 = -(c1*c3 + c2*c3)*r3*r3;
+        K.A2_l = (c1*c2)*(r1*r2 + r2*r4) + (c1*c3 + c2*c3)*r2*r4;
+        K.A2_c = c1*c2*(r1*r3 + r1*r4 + r3*r4) + c1*c3*(r1*r4 + r3*r4) + c2*c3*r3*r4;
+        K.A3_lm = r2*r3*(r1 + r4);
+        K.A3_m2 = -r3*r3*(r1 + r4);
+        K.A3_m = r3*r3*(r1 + r4) - r1*r3*r4;
+        K.A3_l = r1*r2*r4;
+        K.A3_c = r1*r3*r4;
+        K.A3_Scale = c1*c2*c3;
+        return K;
+    }
+    var TS_BASSMAN = ts_components (2.5e-10, 2e-8, 2e-8, 250000, 1e6, 25000, 45000);
+    var TS_JCM = ts_components (4.7e-10, 2.2e-8, 2.2e-8, 220000, 1e6, 22000, 33000);
+
+    // |P(s)| for a polynomial with ascending real coefficients, s = j*w
+    function ts_poly (c, w)
+    {
+        var re = 0, im = 0, pr = 1, pi = 0;
+        for (var i = 0; i < c.length; i++) {
+            re += c[i] * pr; im += c[i] * pi;
+            var nr = -pi * w, ni = pr * w;      // multiply by j*w
+            pr = nr; pi = ni;
+        }
+        return [re, im];
+    }
+
+    function ts_mag (b, a, f)
+    {
+        // the digital filter is the analog prototype with s = j*k*tan(w*T/2), prewarped at 300 Hz
+        var k = 2 * Math.PI * 300 / Math.tan (Math.PI * 300 / TS_FS);
+        var w = k * Math.tan (Math.PI * f / TS_FS);
+        var n = ts_poly (b, w), d = ts_poly (a, w);
+        return Math.sqrt ((n[0]*n[0] + n[1]*n[1]) / (d[0]*d[0] + d[1]*d[1]));
+    }
+
+    function ts_taper (value, k) { return Math.exp ((2 - 2 * value) * Math.log (k)); }
+
+    function ts_clamp (v) { return v > 1 ? 1 : v < 0 ? 0 : v; }
+
+    function plot_function (v)
+    {
+        var model = Math.round (v.ampmodel), bass = v.bass, mid = v.mid, treb = v.treble, b, a, gain = 1;
+        if (model == 2) {
+            gain = Math.pow (10, ((2 * mid - 1) * 15 + 17.41) / 20);
+            var Pb = Math.exp (Math.log (10) * (ts_clamp (bass - mid + 0.5) - 1) * 2);
+            var Pt = Math.exp (Math.log (10) * (ts_clamp (treb - mid + 0.5) - 1) * 2);
+            var Pb2 = Pb*Pb, Pt2 = Pt*Pt, PbPt = Pb*Pt;
+            a = [9.34E10,
+                 -2.975E9*Pb2 + 3.251E9*Pb + 7.948E8*Pt + 2.934E8,
+                 2.344E5 - 7.761E6*Pb2 + 1.885E7*PbPt + 8.434E6*Pb + 1.593e6*Pt - 1.403e6*Pt2 - 1.714e7*Pb2*Pt,
+                 -33269*Pb*Pt2 + 5667*Pb + 37452*PbPt - 5311*Pb2 + 335.3*(Pt - Pt2) - 34433*Pb2*Pt + 30250*Pb2*Pt2 + 39.6,
+                 7.381*(PbPt + Pb2*Pt2 - Pb*Pt2 - Pb2*Pt) + 0.8712*(Pb - Pb2)];
+            b = [8.333E10*Pb + 1.833E9,
+                 7.083E8*PbPt - 3.083E8*Pb2 + 4.794E8*Pb + 1.558E7*Pt,
+                 844320*Pb - 2.808e6*Pb2*Pt + 232280*Pt + 4.464e6*PbPt - 754230*Pb2 - 1.25e6*Pb*Pt2 - 27500*Pt2 + 10010,
+                 220.2*(Pb - Pb2) + 8310*PbPt - 7409*Pb2*Pt + 100.1*Pt + 2750*Pb2*Pt2 - 60.6*Pt2 - 3294.5*Pb*Pt2,
+                 2.202*(PbPt - Pb2*Pt) + 1.331*(Pb2*Pt2 - Pb*Pt2)];
+        } else {
+            var K = model == 0 ? TS_BASSMAN : TS_JCM;
+            var l = ts_taper (bass, model == 0 ? 0.3 : 0.1), m = mid, h = treb;
+            b = [0,
+                 K.B1_h*h + K.B1_m*m + K.B1_l*l + K.B1_c,
+                 K.B2_h*h + K.B2_m2*m*m + K.B2_m*m + K.B2_l*l + K.B2_ml*m*l + K.B2_c,
+                 (K.B3_lm*l*m + K.B3_m2*m*m + K.B3_m*m + K.B3_h*h + K.B3_mh*m*h + K.B3_lh*l*h) * K.B3_Scale];
+            a = [1,
+                 K.A1_c + K.A1_m*m + K.A1_l*l,
+                 K.A2_m*m + K.A2_lm*l*m + K.A2_m2*m*m + K.A2_l*l + K.A2_c,
+                 (K.A3_lm*l*m + K.A3_m2*m*m + K.A3_m*m + K.A3_l*l + K.A3_c) * K.A3_Scale];
+        }
+        return function (f) { return 20 * Math.log10 (gain * ts_mag (b, a, f)); };
+    }
+
     if (event.type == 'start') {
         try { setup_presets (event.icon); } catch (e) { }
         try { setup_value_fields (event.icon); } catch (e) { }
+        try { plot_redraw (event.icon); } catch (e) { }
         if (event.ports) {
             for (var i = 0; i < event.ports.length; i++) {
                 track_change (event.icon, event.ports[i].symbol, event.ports[i].value);
+                plot_store (event.icon, event.ports[i].symbol, event.ports[i].value);
             }
         }
     } else if (event.type == 'change') {
         track_change (event.icon, event.uri || event.symbol, event.value);
+        plot_store (event.icon, event.symbol, event.value);
     }
 }
