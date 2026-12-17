@@ -163,28 +163,36 @@ function (event, funcs)
             return (d == root || known[d]) ? d : root;
         }
 
+        function open_list (g)  { render (g, dir_of (g)); g.list.addClass ('toob-open').show (); }
+        function close_list (g) { g.list.removeClass ('toob-open').hide (); }
+        function toggle_list (g) { if (g.list.hasClass ('toob-open')) close_list (g); else open_list (g); }
+
         for (var i = 0; i < groups.length; i++) (function (g) {
             q('<div class="mod-folder-btn" title="Browse folders"></div>')
                 .on ('mousedown', function (ev) {
                     ev.stopPropagation ();
                     ev.preventDefault ();
-                    if (g.list.is (':visible')) { g.list.hide (); return; }
-                    render (g, dir_of (g));
-                    g.list.show ();
+                    toggle_list (g);
                 })
                 .on ('click dblclick', function (ev) {
                     ev.stopPropagation ();
                     ev.preventDefault ();
                 })
                 .appendTo (g.e.parent ());
-            // a click on the file name box opens the list, as in Ratatouille
-            g.sel.on ('mousedown click dblclick', function (ev) {
+            // A click on the file-name box opens the list. This listens in the
+            // capture phase, ahead of mod-ui's own toggle, so the two cannot
+            // cancel each other out.
+            g.e[0].addEventListener ('click', function (ev) {
+                var t = ev.target;
+                if (!g.sel[0].contains (t) && t !== g.sel[0]) return;
                 ev.stopPropagation ();
                 ev.preventDefault ();
-                if (ev.type != 'mousedown') return;
-                if (g.list.is (':visible')) { g.list.hide (); return; }
-                render (g, dir_of (g));
-                g.list.show ();
+                toggle_list (g);
+            }, true);
+            // choosing a file closes the list again
+            g.list.on ('click', '[mod-role=enumeration-option]', function () {
+                var o = q(this);
+                if (o.attr ('data-kind') == 'file') setTimeout (function () { close_list (g); }, 0);
             });
             render (g, root);
         }) (groups[i]);
@@ -192,9 +200,9 @@ function (event, funcs)
         // a list opened by the folder button closes again on a click elsewhere
         q(document).on ('mousedown', function (ev) {
             for (var i = 0; i < groups.length; i++)
-                if (groups[i].list.is (':visible')
+                if (groups[i].list.hasClass ('toob-open')
                     && !q.contains (groups[i].e.parent ()[0], ev.target))
-                    groups[i].list.hide ();
+                    close_list (groups[i]);
         });
 
         // folders mod-ui knows from other file types, so the tree reads the
