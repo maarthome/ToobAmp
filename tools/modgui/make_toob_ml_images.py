@@ -242,6 +242,12 @@ def draw(ctx):
     ctx.move_to(146, H - 48 + 13 + 15)
     ctx.show_text("made by Robin Davies")
 
+    # outline around the whole plugin, rounded corners
+    rounded(ctx, 1, 1, W - 2, H - 2, 14)
+    ctx.set_source_rgb(0x5a / 255, 0x5a / 255, 0x5a / 255)
+    ctx.set_line_width(2)
+    ctx.stroke()
+
 
 def toob_response_db(f, bass, mid, treble, fs=48000.0, fc=300.0):
     """The plugin's Baxandall/James tone stack in dB (same maths as the GUI script)."""

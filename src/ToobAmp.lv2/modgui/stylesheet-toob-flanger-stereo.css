@@ -4,7 +4,7 @@
 
 .toob-flanger-stereo {
     position: relative;
-    width: 610px;
+    width: 680px;
     height: 196px;
     font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #e8e8e8;
@@ -15,11 +15,11 @@
 .toob-flanger-stereo .toob-panel {
     position: absolute;
     left: 0; top: 0;
-    width: 610px;
+    width: 680px;
     height: 196px;
     background: #1c1c1c;
-    border: 1px solid #0b0b0b;
-    border-radius: 4px;
+    border: 2px solid #5a5a5a;
+    border-radius: 14px;
     box-sizing: border-box;
     overflow: hidden;
 }
@@ -110,7 +110,7 @@
     z-index: 30;
     width: 46px;
     height: 24px;
-    margin: 22px auto 0 auto;
+    margin: 6px auto 0 auto;
     cursor: pointer;
     pointer-events: auto;
 }
@@ -264,7 +264,7 @@
     left: 0;
     bottom: 26px;
     width: 100%;
-    max-height: 120px;
+    max-height: 96px;
     overflow-y: auto;
     box-sizing: border-box;
     border: 1px solid #5a5a5a;
@@ -326,8 +326,8 @@
 
 .toob-flanger-stereo .toob-preset-group {
     position: absolute;
-    left: 462px;
-    top: 152px;
+    left: 528px;
+    top: 92px;
     width: 136px;
     text-align: center;
     z-index: 100;

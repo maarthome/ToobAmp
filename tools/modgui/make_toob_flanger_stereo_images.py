@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from make_toob_ml_images import GREEN, LABEL, PANEL, cell, rounded, text  # noqa: E402
 
-W, H = 610, 196
+W, H = 680, 196
 LOGO_SVG = os.path.join(HERE, "..", "..", "src", "resources", "ToobFlangerStereoLogo.svg")
 # rendered at 2x (600 x 72) and drawn at half size, so it stays sharp
 LOGO = cairo.ImageSurface.create_from_png(
@@ -38,17 +38,37 @@ def draw(ctx):
     for i, (name, value, angle) in enumerate(CONTROLS):
         cell(ctx, 12 + 100 * i, 14, name, value, angle)
 
-    # on / off switch (shown "on")
-    text(ctx, "ON/OFF", 558, 24, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
-    rounded(ctx, 535.5, 48.5, 45, 23, 11.5)
+    # on / off switch (shown "on"), right column
+    text(ctx, "ON/OFF", 596, 24, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
+    rounded(ctx, 573.5, 32.5, 45, 23, 11.5)
     ctx.set_source_rgb(0x1d / 255, 0x4f / 255, 0x1f / 255)
     ctx.fill_preserve()
     ctx.set_source_rgb(*GREEN)
     ctx.set_line_width(1)
     ctx.stroke()
-    ctx.arc(535 + 24 + 9, 48 + 12, 9, 0, 2 * math.pi)
+    ctx.arc(573 + 24 + 9, 32 + 12, 9, 0, 2 * math.pi)
     ctx.set_source_rgb(*GREEN)
     ctx.fill()
+
+    # preset field under the switch: label above, rounded box with the down arrow
+    text(ctx, "PRESET", 596, 102, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
+    rounded(ctx, 528.5, 106.5, 135, 23, 4)
+    ctx.set_source_rgb(0x26 / 255, 0x26 / 255, 0x26 / 255)
+    ctx.fill_preserve()
+    ctx.set_source_rgb(0x5a / 255, 0x5a / 255, 0x5a / 255)
+    ctx.set_line_width(1)
+    ctx.stroke()
+    ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(14)
+    ctx.set_source_rgb(0xed / 255, 0xed / 255, 0xed / 255)
+    ctx.move_to(596 - ctx.text_extents("Default")[4] / 2, 106 + 16)
+    ctx.show_text("Default")
+    ctx.set_source_rgb(*LABEL)
+    ctx.set_line_width(1.6)
+    ctx.move_to(644, 106 + 9)
+    ctx.line_to(648, 106 + 13)
+    ctx.line_to(652, 106 + 9)
+    ctx.stroke()
 
     # footer: the plugin's logo (mark and name) and the credit
     ctx.set_source_rgb(0x12 / 255, 0x12 / 255, 0x12 / 255)
@@ -73,24 +93,10 @@ def draw(ctx):
     ctx.move_to(318, H - 48 + 13 + 15)
     ctx.show_text("made by Robin Davies")
 
-    # preset field: label above, rounded box with the down arrow (same box as ToobML)
-    text(ctx, "PRESET", 530, 162, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
-    rounded(ctx, 462.5, 166.5, 135, 23, 4)
-    ctx.set_source_rgb(0x26 / 255, 0x26 / 255, 0x26 / 255)
-    ctx.fill_preserve()
+    # outline around the whole plugin, rounded corners
+    rounded(ctx, 1, 1, W - 2, H - 2, 14)
     ctx.set_source_rgb(0x5a / 255, 0x5a / 255, 0x5a / 255)
-    ctx.set_line_width(1)
-    ctx.stroke()
-    ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-    ctx.set_font_size(14)
-    ctx.set_source_rgb(0xed / 255, 0xed / 255, 0xed / 255)
-    ctx.move_to(530 - ctx.text_extents("Default")[4] / 2, 166 + 16)
-    ctx.show_text("Default")
-    ctx.set_source_rgb(*LABEL)
-    ctx.set_line_width(1.6)
-    ctx.move_to(578, 166 + 9)
-    ctx.line_to(582, 166 + 13)
-    ctx.line_to(586, 166 + 9)
+    ctx.set_line_width(2)
     ctx.stroke()
 
 
