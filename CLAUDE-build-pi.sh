@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build ToobAmp on a Raspberry Pi with limited RAM.
 #
-#   ./build-pi.sh             build, with a temporary swap file
+#   ./CLAUDE-build-pi.sh             build, with a temporary swap file
 #
-# Then run ./deploy.sh to install the result on a pi-Stomp.
+# Then run ./CLAUDE-deploy.sh to install the result on a pi-Stomp.
 #
 # Environment overrides:
 #   JOBS       parallel compile jobs (default 1: a few ToobAmp sources need over 1 GB each,
