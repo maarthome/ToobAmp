@@ -24,6 +24,15 @@ if [ ! -d build ]; then
     exit 1
 fi
 
+# The install step needs files that only the finished build produces (for instance
+# build/debian/copyright, made by the CopyrightBuild target). An unfinished build
+# makes cmake --install fail with a confusing "cannot find" error.
+if [ ! -f build/debian/copyright ]; then
+    echo "The build has not finished (build/debian/copyright is missing)." >&2
+    echo "Run ./build-pi-CLAUDE.sh again; it resumes where it stopped." >&2
+    exit 1
+fi
+
 # The complete bundle is only assembled by the install step: the preset TTLs,
 # impulse files, resources, models and MOD GUIs are copied from the source tree,
 # so the build directory alone is not a complete bundle.
