@@ -1,0 +1,294 @@
+/* TooB ML Amplifier - MOD GUI
+ * Layout and colours follow the plugin's native lv2c/Cairo X11 UI (645 x 536).
+ */
+
+.toob-ml {
+    position: relative;
+    width: 645px;
+    height: 536px;
+    font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #e8e8e8;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.toob-ml .toob-panel {
+    position: absolute;
+    left: 0; top: 0;
+    width: 645px;
+    height: 536px;
+    background: #1c1c1c;
+    border: 1px solid #0b0b0b;
+    border-radius: 4px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* ---------------- control cells ---------------- */
+
+.toob-ml .toob-cell {
+    position: absolute;
+    width: 100px;
+    text-align: center;
+}
+
+.toob-ml .toob-label {
+    display: block;
+    font-size: 10px;
+    line-height: 12px;
+    letter-spacing: 0.8px;
+    color: #b4b4b4;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.toob-ml .toob-knob {
+    width: 60px;
+    height: 60px;
+    margin: 4px auto 0 auto;
+    cursor: ns-resize;
+}
+
+.toob-ml .toob-knob-svg {
+    width: 60px;
+    height: 60px;
+    display: block;
+    overflow: visible;
+}
+
+.toob-ml .toob-knob-ring {
+    fill: none;
+    stroke: #c9c9c9;
+    stroke-width: 9;
+}
+
+/* the slot is punched out of the ring in the panel colour */
+.toob-ml .toob-knob-slot {
+    stroke: #1c1c1c;
+    stroke-width: 10;
+    stroke-linecap: butt;
+}
+
+.toob-ml .toob-knob-pointer {
+    stroke: #cfcfcf;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.toob-ml .toob-value {
+    width: 86px;
+    margin: 8px auto 0 auto;
+    padding-bottom: 3px;
+    font-size: 13px;
+    line-height: 16px;
+    color: #ededed;
+    border-bottom: 1px solid #4a4a4a;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* gain is hidden by the plugin when the selected model has no gain input */
+.toob-ml .toob-gain.toob-hidden {
+    visibility: hidden;
+}
+
+/* ---------------- input level meter ---------------- */
+
+.toob-ml .toob-vu {
+    position: absolute;
+    left: 174px;
+    top: 30px;
+    width: 12px;
+    height: 84px;
+    background: #0a0a0a;
+    border: 1px solid #333;
+    box-sizing: border-box;
+}
+
+.toob-ml .toob-vu-ticks {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        #3a3a3a 0px, #3a3a3a 1px,
+        transparent 1px, transparent 9px);
+}
+
+.toob-ml .toob-vu-bar {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    height: 18%;
+    background: #35cc38;
+}
+
+/* ---------------- model selector ---------------- */
+/* markup and behaviour come from mod-ui's custom-select-path widget,
+   as used by the Ratatouille GUI */
+
+.toob-ml .toob-model {
+    position: absolute;
+    left: 198px;
+    top: 14px;
+    width: 174px;
+    text-align: center;
+}
+
+.toob-ml .toob-model-slot {
+    position: absolute;
+    left: 0;
+    top: 26px;
+    width: 174px;
+}
+
+.toob-ml .mod-enumerated {
+    position: relative;
+    font-size: 14px;
+    color: #ededed;
+    cursor: pointer;
+}
+
+.toob-ml .mod-enumerated .mod-enumerated-selected {
+    padding: 4px 26px 4px 8px;
+    text-align: left;
+    border-bottom: 1px solid #4a4a4a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toob-ml .mod-enumerated .mod-enumerated-selected:after {
+    content: "\2022\2022\2022";
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    letter-spacing: 1px;
+    color: #cfcfcf;
+}
+
+.toob-ml .mod-enumerated .mod-enumerated-list {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    max-height: 230px;
+    overflow-y: auto;
+    background-color: #0b0b0b;
+    border: 1px solid #3a3a3a;
+    border-radius: 0 0 4px 4px;
+    color: #fff;
+    text-align: left;
+    z-index: 60 !important;
+}
+
+.toob-ml .mod-enumerated .mod-enumerated-list > div {
+    padding: 3px 9px;
+}
+
+.toob-ml .mod-enumerated .mod-enumerated-list > div:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ---------------- group boxes ---------------- */
+
+.toob-ml .toob-group {
+    position: absolute;
+    border: 1px solid #5f5f5f;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.toob-ml .toob-group-title {
+    position: absolute;
+    left: 14px;
+    top: -7px;
+    padding: 0 6px;
+    background: #1c1c1c;
+    font-size: 9px;
+    line-height: 12px;
+    letter-spacing: 0.8px;
+    color: #b4b4b4;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* ---------------- frequency response plot ---------------- */
+
+.toob-ml .toob-plot {
+    position: absolute;
+    left: 378px;
+    top: 155px;
+    width: 160px;
+    height: 95px;
+    background: #000;
+    border: 1px solid #2a2a2a;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.toob-ml .toob-plot-grid {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: repeating-linear-gradient(
+        to right,
+        #2d2d2d 0px, #2d2d2d 1px,
+        transparent 1px, transparent 7px);
+}
+
+.toob-ml .toob-plot-curve {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: #35cc38;
+}
+
+/* ---------------- footer ---------------- */
+
+.toob-ml .toob-footer {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 48px;
+    background: #121212;
+    border-top: 1px solid #2e2e2e;
+    box-sizing: border-box;
+}
+
+.toob-ml .toob-brand-mark {
+    position: absolute;
+    left: 16px;
+    top: 9px;
+    font-size: 24px;
+    line-height: 28px;
+    color: #cfcfcf;
+}
+
+.toob-ml .toob-brand {
+    position: absolute;
+    left: 48px;
+    top: 10px;
+    font-size: 22px;
+    line-height: 28px;
+    font-style: italic;
+    font-weight: 500;
+    color: #d8d8d8;
+}
+
+/* ---------------- audio jacks ---------------- */
+
+.toob-ml .mod-audio-input {
+    position: absolute;
+    left: -14px;
+    top: 240px;
+}
+
+.toob-ml .mod-audio-output {
+    position: absolute;
+    right: -14px;
+    top: 240px;
+}

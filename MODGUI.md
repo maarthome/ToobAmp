@@ -1,0 +1,56 @@
+# MOD GUIs for ToobAmp (mod-ui / pi-Stomp)
+
+Upstream ToobAmp targets PiPedal, which builds its web UI from the LV2
+metadata, and ships a native lv2c/Cairo X11 UI for X11 hosts. mod-ui (and
+therefore pi-Stomp) can do neither: it is a web UI and needs an HTML GUI
+declared with `modgui:gui`. Without one it falls back to its generic
+auto-generated control strip.
+
+This branch adds those GUIs, one plugin at a time, reproducing the layout of
+each plugin's Cairo UI.
+
+## Done
+
+| Plugin | GUI |
+|---|---|
+| TooB ML Amplifier (`toob-ml`) | `src/ToobAmp.lv2/modgui/icon-toob-ml.html` |
+
+## How a plugin GUI is put together
+
+* `src/ToobAmp.lv2/modgui/icon-<name>.html` — the face. Knobs are
+  `mod-role="input-control-port"` with `mod-widget="film"` and
+  `mod-widget-rotation="270"`, which makes mod-ui rotate the element with a CSS
+  transform over ±135°, so the knob can be drawn as inline SVG and needs no
+  film-strip sprite. Readouts are `mod-role="input-control-value"`.
+* `src/ToobAmp.lv2/modgui/stylesheet-<name>.css` — all rules scoped under the
+  template's own root class.
+* `src/ToobAmp.lv2/modgui/script-<name>.js` — a bare anonymous function, used
+  for anything the host has to drive (meters, controls the plugin enables or
+  disables).
+* The `modgui:gui` block goes in the plugin's own `ttl.in` file. Output ports
+  only reach the GUI if they are listed in `modgui:monitoredOutputs`.
+* `tools/modgui/make_toob_ml_images.py` draws the screenshot and thumbnail with
+  cairo, so the still images follow the same layout as the HTML.
+
+## File parameters
+
+mod-ui resolves `mod:fileTypes` against a fixed list of known types
+(`mod/webserver.py`), each mapped to a folder under the user-files directory:
+
+* `nammodel` → *NAM Models*, `.nam`
+* `aidadspmodel` → *Aida DSP Models*, `.aidax` and `.json`
+* `cabsim` / `ir` → *Speaker Cabinets IRs* / *Reverb IRs*
+
+Unknown type names are ignored. ToobML's upstream `"json,mlmodels"` therefore
+matched nothing, and the model browser came up empty. It now declares the same
+set Ratatouille uses, `"nammodel,aidadspmodel,nam,aidiax,json"`, and the file
+selector uses mod-ui's `custom-select-path` widget with the same markup, so
+both the mod-ui page and the pi-Stomp hardware display list the same files.
+
+TooB ML loads GuitarML/RTNeural `.json` models; `.nam` captures are listed
+because the file types are shared with the other model loaders, but they belong
+to TooB Neural Amp Modeler.
+
+The 34 factory models in `src/ToobAmp.lv2/models/tones` live inside the bundle,
+where mod-ui does not look. Copy them into the user-files tree to see them in
+the browser.
