@@ -165,9 +165,12 @@
 .toob-ml .mod-enumerated .mod-enumerated-selected {
     height: 24px;
     line-height: 22px;
-    padding: 0 8px 0 28px;
+    padding: 0 22px;
     box-sizing: border-box;
-    text-align: left;
+    text-align: center;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23b4b4b4' stroke-width='1.6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
     border: 1px solid #5a5a5a;
     border-radius: 4px;
     background-color: #262626;
@@ -603,4 +606,31 @@
     font-size: 14px !important;
     border: 1px solid #5a5a5a !important;
     border-radius: 4px !important;
+}
+
+/* save symbol, inside the preset box on the left */
+.toob-ml .toob-preset-save {
+    display: none;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 14px;
+    height: 14px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='M1.5 1.5h9l2 2v9h-11z' fill='none' stroke='%23c9c9c9' stroke-width='1.2' stroke-linejoin='round'/><rect x='3.5' y='1.5' width='6' height='3.5' fill='%23c9c9c9'/><rect x='3.5' y='8' width='7' height='4.5' fill='none' stroke='%23c9c9c9' stroke-width='1.1'/></svg>") no-repeat center;
+    opacity: .8;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.toob-ml .toob-preset-save:hover {
+    opacity: 1;
+}
+
+.toob-ml .toob-preset-name {
+    padding-left: 24px;
+    text-align: center;
+}
+
+.toob-ml .toob-preset-save.toob-visible {
+    display: block;
 }

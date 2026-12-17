@@ -69,7 +69,7 @@ function (event, funcs)
     // Presets. mod-ui puts the plugin's presets in the list; it loads one when the
     // mod-role="presets" element fires "change" with the preset URI as its value, and
     // marks the current one with the class "selected" (also when it was loaded elsewhere).
-    // Once a value or selection differs from what the preset set, "*** " is put before its name.
+    // Once a value or selection differs from what the preset set, a save symbol appears in the box.
     var OUTPUT_PORTS = ['lfo'];   // meters etc.: they move on their own
     var SETTLE_MS = 1500;     // a preset load sends a burst of changes; they don't count as edits
 
@@ -87,7 +87,9 @@ function (event, funcs)
     function show_preset (icon)
     {
         var st = preset_state (icon);
-        icon.find ('[toob-role=preset-name]').text (st.name ? ((st.dirty ? '*** ' : '') + st.name) : 'Presets');
+        icon.find ('[toob-role=preset-name]').text (st.name ? st.name : 'Presets');
+        // the save symbol shows only while the settings differ from the preset
+        icon.find ('[toob-role=preset-save]').toggleClass ('toob-visible', st.dirty);
     }
 
     // called for every value mod-ui reports (start and change events)
@@ -97,14 +99,12 @@ function (event, funcs)
         value = String (value);
         st.values[key] = value;
         if (OUTPUT_PORTS.indexOf (key) >= 0) { return; }
-        if (now < st.settle || st.baseline === null) {
-            // still loading (or first values after start): this is the preset's own state
-            st.baseline = {};
-            for (var k in st.values) { st.baseline[k] = st.values[k]; }
-        } else if (!(key in st.baseline)) {
-            st.baseline[key] = value;      // first report of this value
-        } else if (st.baseline[key] !== value) {
-            if (st.name && !st.dirty) { st.dirty = true; show_preset (icon); }
+        if (now < st.settle || !(key in st.baseline)) {
+            // loading a preset, or the first report of this value: it is the preset's own state
+            st.baseline[key] = value;
+        } else if (st.baseline[key] !== value && !st.dirty) {
+            st.dirty = true;
+            show_preset (icon);
         }
     }
 
@@ -113,9 +113,58 @@ function (event, funcs)
         var st = preset_state (icon);
         st.name = name;
         st.dirty = false;
-        st.baseline = null;
+        st.baseline = {};
+        for (var k in st.values) { st.baseline[k] = st.values[k]; }
         st.settle = new Date ().getTime () + SETTLE_MS;
         show_preset (icon);
+    }
+
+    // Saves the current settings as a preset, through mod-ui's own preset service.
+    // A user preset with the same name is replaced; anything else is saved as a new one.
+    function save_preset (icon)
+    {
+        var box = icon.find ('[mod-role=presets]'), list = box.find ('[toob-role=preset-list]');
+        var st = preset_state (icon);
+        var instance = icon.attr ('mod-instance') || icon.closest ('[mod-instance]').attr ('mod-instance');
+        if (!instance) { window.alert ('Cannot save: no plugin instance.'); return; }
+        var name = window.prompt ('Save preset as:', st.name || '');
+        if (name === null) { return; }
+        name = String (name).replace (/^\s+|\s+$/g, '');
+        if (name === '') { return; }
+
+        var current = list.find ('.selected').first ();
+        var replace = current.length > 0 && current.attr ('mod-path') && current.text () == name;
+
+        function done (resp)
+        {
+            if (!resp || !resp.ok) { window.alert ('Saving the preset failed.'); return; }
+            var item;
+            if (replace) {
+                item = current;
+            } else {
+                item = $('<div class="toob-preset-item" mod-role="enumeration-option"></div>').text (name);
+                list.append (item);
+            }
+            item.attr ('mod-uri', resp.uri).attr ('mod-path', resp.bundle);
+            list.find ('.selected').removeClass ('selected');
+            item.addClass ('selected');
+            // what is set now is what the preset holds
+            st.name = name;
+            st.dirty = false;
+            st.baseline = {};
+            for (var k in st.values) { st.baseline[k] = st.values[k]; }
+            show_preset (icon);
+        }
+        function failed () { window.alert ('Saving the preset failed.'); }
+
+        if (replace) {
+            $.ajax ({ url: '/effect/preset/save_replace' + instance, cache: false, dataType: 'json',
+                      data: { uri: current.attr ('mod-uri'), bundle: current.attr ('mod-path'), name: name },
+                      success: done, error: failed });
+        } else {
+            $.ajax ({ url: '/effect/preset/save_new' + instance, cache: false, dataType: 'json',
+                      data: { name: name }, success: done, error: failed });
+        }
     }
 
     function setup_presets (icon)
@@ -130,11 +179,17 @@ function (event, funcs)
 
         function close_list () { list.removeClass ('toob-open'); }
 
+        box.find ('[toob-role=preset-save]').on ('click', function (e) {
+            e.stopPropagation ();
+            close_list ();
+            save_preset (icon);
+        });
+
         name.on ('click', function (e) {
             e.stopPropagation ();
             list.toggleClass ('toob-open');
         });
-        list.find ('[mod-role=enumeration-option]').on ('click', function (e) {
+        list.on ('click', '[mod-role=enumeration-option]', function (e) {
             e.stopPropagation ();
             var item = $(this);
             box[0].value = item.attr ('mod-uri');
