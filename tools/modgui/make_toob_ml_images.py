@@ -131,7 +131,7 @@ def draw(ctx):
         ctx.set_line_width(1)
         ctx.stroke()
         ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        ctx.set_font_size(14 if name else 12)
+        ctx.set_font_size(14)
         ctx.set_source_rgb(*TEXT)
         if name:
             ctx.move_to(178, top + 17)
