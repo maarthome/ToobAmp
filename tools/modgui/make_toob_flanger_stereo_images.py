@@ -51,8 +51,8 @@ def draw(ctx):
     ctx.fill()
 
     # preset field under the switch: label above, rounded box with the down arrow
-    text(ctx, "PRESET", 596, 102, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
-    rounded(ctx, 528.5, 106.5, 135, 23, 4)
+    text(ctx, "PRESET", 596, 90, 10, LABEL, cairo.FONT_WEIGHT_BOLD)
+    rounded(ctx, 528.5, 94.5, 135, 23, 4)
     ctx.set_source_rgb(0x26 / 255, 0x26 / 255, 0x26 / 255)
     ctx.fill_preserve()
     ctx.set_source_rgb(0x5a / 255, 0x5a / 255, 0x5a / 255)
@@ -61,13 +61,13 @@ def draw(ctx):
     ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
     ctx.set_font_size(14)
     ctx.set_source_rgb(0xed / 255, 0xed / 255, 0xed / 255)
-    ctx.move_to(596 - ctx.text_extents("Default")[4] / 2, 106 + 16)
+    ctx.move_to(596 - ctx.text_extents("Default")[4] / 2, 94 + 16)
     ctx.show_text("Default")
     ctx.set_source_rgb(*LABEL)
     ctx.set_line_width(1.6)
-    ctx.move_to(644, 106 + 9)
-    ctx.line_to(648, 106 + 13)
-    ctx.line_to(652, 106 + 9)
+    ctx.move_to(644, 94 + 9)
+    ctx.line_to(648, 94 + 13)
+    ctx.line_to(652, 94 + 9)
     ctx.stroke()
 
     # footer: the plugin's logo (mark and name) and the credit
