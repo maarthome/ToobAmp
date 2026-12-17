@@ -34,7 +34,7 @@
 toobml:modelFile
         a lv2:Parameter;
         rdfs:label "Model";
-	mod:fileTypes "nammodel,aidadspmodel,nam,aidiax,json";
+	mod:fileTypes "aidadspmodel";
         rdfs:range atom:Path.
 
 toobml:filterGroup
