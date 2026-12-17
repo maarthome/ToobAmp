@@ -6,13 +6,23 @@ plugin face for the plugin store and the pedalboard. This redraws the same
 layout with cairo so the two stay in step.
 
     python3 tools/modgui/make_toob_ml_images.py src/ToobAmp.lv2/modgui
+
+Needs cairocffi and cairosvg (pip install cairocffi cairosvg).
 """
+import io
 import math
+import os
 import sys
 
 import cairocffi as cairo
+import cairosvg
 
 W, H = 645, 536
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOGO_SVG = os.path.join(HERE, "..", "..", "src", "resources", "ToobMLLogo.svg")
+# rendered at 2x (512 x 72) and drawn at half size, so it stays sharp
+LOGO = cairo.ImageSurface.create_from_png(
+    io.BytesIO(cairosvg.svg2png(url=LOGO_SVG, output_width=512)))
 PANEL = (0x1c / 255,) * 3
 RING = (0xc9 / 255,) * 3
 TEXT = (0xed / 255,) * 3
@@ -160,19 +170,20 @@ def draw(ctx):
     ctx.move_to(0, H - 48.5)
     ctx.line_to(W, H - 48.5)
     ctx.stroke()
-    ctx.set_source_rgb(0xcf / 255, 0xcf / 255, 0xcf / 255)
-    ctx.set_line_width(2)
-    ctx.new_path()
-    ctx.arc(28, H - 24, 11, 0, 2 * math.pi)
-    ctx.stroke()
-    ctx.move_to(28, H - 34)
-    ctx.line_to(28, H - 24)
-    ctx.stroke()
+    # the real TooB ML logo (mark + wordmark, left half of the SVG) and the credit
+    ctx.save()
+    ctx.rectangle(14, H - 48 + 6, 128, 36)
+    ctx.clip()
+    ctx.translate(14, H - 48 + 6)
+    ctx.scale(0.5, 0.5)
+    ctx.set_source_surface(LOGO, 0, 0)
+    ctx.paint()
+    ctx.restore()
     ctx.select_font_face("sans-serif", cairo.FONT_SLANT_ITALIC, cairo.FONT_WEIGHT_NORMAL)
-    ctx.set_font_size(22)
-    ctx.set_source_rgb(0xd8 / 255, 0xd8 / 255, 0xd8 / 255)
-    ctx.move_to(48, H - 16)
-    ctx.show_text("TooB ML")
+    ctx.set_font_size(14)
+    ctx.set_source_rgb(*LABEL)
+    ctx.move_to(134, H - 48 + 13 + 15)
+    ctx.show_text(": made by Robin Davies")
 
 
 def render(path, width, height):

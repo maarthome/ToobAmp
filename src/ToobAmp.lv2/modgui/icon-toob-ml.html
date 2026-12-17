@@ -2,6 +2,9 @@
 
     <div class="toob-panel">
 
+        <!-- mod-ui drags the plugin by this element; the controls sit above it -->
+        <div mod-role="drag-handle" class="mod-drag-handle toob-drag-handle"></div>
+
         <!-- ---------- top row ---------- -->
         <div class="toob-cell" style="left:62px; top:14px;">
             <span class="toob-label">TRIM</span>
@@ -32,7 +35,7 @@
                 <div class="mod-enumerated toob-model-select" mod-role="input-parameter"
                      mod-parameter-uri="{{uri}}" mod-widget="custom-select-path">
                     <div mod-role="input-parameter-value" mod-parameter-uri="{{uri}}"
-                         class="mod-enumerated-selected">
+                         class="mod-enumerated-selected" toob-role="model">
                         None
                     </div>
                     <div class="mod-enumerated-list">
@@ -167,8 +170,8 @@
 
         <!-- ---------- footer ---------- -->
         <div class="toob-footer">
-            <span class="toob-brand-mark">&#9211;</span>
-            <span class="toob-brand">TooB ML</span>
+            <div class="toob-logo"></div>
+            <span class="toob-credit">: made by Robin Davies</span>
         </div>
 
     </div>

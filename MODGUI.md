@@ -15,6 +15,22 @@ each plugin's Cairo UI.
 |---|---|
 | TooB ML Amplifier (`toob-ml`) | `src/ToobAmp.lv2/modgui/icon-toob-ml.html` |
 
+## Conventions for every plugin GUI
+
+* **Credit line.** The footer reads "`<Plugin name>`: made by Robin Davies": the
+  plugin's logo (the SVGs in `src/resources/`, copied into `modgui/img/`) followed
+  by the credit text. Use that logo, not a symbol character: a character the
+  browser's font lacks shows as an empty box.
+* **Drag handle.** Every template needs an element with `mod-role="drag-handle"`
+  filling the panel, *under* the controls. Without one mod-ui makes the plugin
+  immovable. Give decorative elements `pointer-events: none` so a click on them
+  reaches the handle.
+* **File browsing.** A plugin with a file parameter uses the folder browser in
+  `script-toob-ml.js` (`setup_browser`), which is the one in the Ratatouille GUI:
+  it starts in the loaded file's folder, can go up as far as `user-files` and down
+  into any folder below it. Copy that function and the `.mod-folder-btn` /
+  `.mod-browser-row` rules from the stylesheet.
+
 ## How a plugin GUI is put together
 
 * `src/ToobAmp.lv2/modgui/icon-<name>.html` — the face. Knobs are
@@ -30,7 +46,8 @@ each plugin's Cairo UI.
 * The `modgui:gui` block goes in the plugin's own `ttl.in` file. Output ports
   only reach the GUI if they are listed in `modgui:monitoredOutputs`.
 * `tools/modgui/make_toob_ml_images.py` draws the screenshot and thumbnail with
-  cairo, so the still images follow the same layout as the HTML.
+  cairo, so the still images follow the same layout as the HTML. It needs `cairocffi` and
+  `cairosvg`.
 
 ## File parameters
 

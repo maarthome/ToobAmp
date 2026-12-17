@@ -150,7 +150,7 @@
 }
 
 .toob-ml .mod-enumerated .mod-enumerated-selected {
-    padding: 4px 26px 4px 8px;
+    padding: 4px 26px 4px 28px;
     text-align: left;
     border-bottom: 1px solid #4a4a4a;
     overflow: hidden;
@@ -259,24 +259,26 @@
     box-sizing: border-box;
 }
 
-.toob-ml .toob-brand-mark {
+/* the logo SVG is 256 x 36 with the mark and wordmark in its left half */
+.toob-ml .toob-logo {
     position: absolute;
-    left: 16px;
-    top: 9px;
-    font-size: 24px;
-    line-height: 28px;
-    color: #cfcfcf;
+    left: 14px;
+    top: 6px;
+    width: 128px;
+    height: 36px;
+    background: url(/resources/img/ToobMLLogo.svg{{{ns}}}) no-repeat 0 0;
+    background-size: 256px 36px;
 }
 
-.toob-ml .toob-brand {
+.toob-ml .toob-credit {
     position: absolute;
-    left: 48px;
-    top: 10px;
-    font-size: 22px;
-    line-height: 28px;
+    left: 134px;
+    top: 13px;
+    font-size: 14px;
+    line-height: 20px;
     font-style: italic;
-    font-weight: 500;
-    color: #d8d8d8;
+    color: #b4b4b4;
+    white-space: nowrap;
 }
 
 /* ---------------- audio jacks ---------------- */
@@ -291,4 +293,66 @@
     position: absolute;
     right: -14px;
     top: 240px;
+}
+
+/* ---------------- dragging ---------------- */
+/* The handle fills the panel. Only the controls take the mouse; everything else
+   lets the click through to the handle underneath, so the plugin can be moved by
+   its background, labels and group boxes. */
+
+.toob-ml .toob-drag-handle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    cursor: move;
+}
+
+.toob-ml .toob-cell,
+.toob-ml .toob-label,
+.toob-ml .toob-group,
+.toob-ml .toob-group-title,
+.toob-ml .toob-model,
+.toob-ml .toob-plot,
+.toob-ml .toob-vu,
+.toob-ml .toob-footer,
+.toob-ml .toob-logo,
+.toob-ml .toob-credit {
+    pointer-events: none;
+}
+
+.toob-ml .toob-knob,
+.toob-ml .toob-value,
+.toob-ml .toob-model-slot,
+.toob-ml .mod-folder-btn {
+    pointer-events: auto;
+}
+
+/* ---------------- folder browsing ---------------- */
+/* rows and button are added by script-toob-ml.js, as in the Ratatouille GUI */
+
+.toob-ml .mod-folder-btn {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    margin-top: -7px;
+    width: 15px;
+    height: 13px;
+    cursor: pointer;
+    z-index: 61;
+    opacity: .85;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='13' viewBox='0 0 15 13'%3E%3Cpath d='M1 11V2.2c0-.4.3-.7.7-.7h3.4l1.3 1.5h6.9c.4 0 .7.3.7.7V11c0 .4-.3.7-.7.7H1.7C1.3 11.7 1 11.4 1 11z' fill='%231c1c1c' stroke='%23c9c9c9' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.toob-ml .mod-folder-btn:hover {
+    opacity: 1;
+}
+
+.toob-ml .mod-enumerated .mod-browser-row {
+    color: #e0e0e0;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.04);
 }
