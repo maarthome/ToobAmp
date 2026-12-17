@@ -34,7 +34,7 @@ each plugin's Cairo UI.
   modgui, so draw it in the script from the knob values, using the same maths as the
   DSP (ToobML: `toob_response_db` in `script-toob-ml.js`, checked against the plugin's
   C++ to 0.0000 dB). Update it on every `change` event for those knobs.
-* **Editing a value.** In the number boxes the first digit, dot or minus typed clears the
+* **Editing a value.** A click selects the whole value (highlighted); the first digit, dot or minus typed clears the
   old value, and Esc cancels the edit and restores the original (`setup_value_fields`).
 * **Audio jacks.** Use the standard `mod-pedal-input` / `mod-pedal-output` wrappers
   with the `{{#effect.ports.audio.input}}` / `.output` loops, as in the Ratatouille

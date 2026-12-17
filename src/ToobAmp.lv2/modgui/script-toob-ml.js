@@ -122,9 +122,28 @@ function (event, funcs)
             jq.attr ('data-edit', '1');
             var original = '', fresh = false;
 
+            function select_all ()
+            {
+                var r = document.createRange (), s = window.getSelection ();
+                r.selectNodeContents (el);
+                s.removeAllRanges ();
+                s.addRange (r);
+            }
+            var justFocused = false;
+
             el.addEventListener ('focus', function () {
                 original = jq.text ();
                 fresh = true;
+                justFocused = true;
+                // mod-ui rewrites the text as it takes focus, so select afterwards
+                setTimeout (select_all, 0);
+            }, true);
+            // the click that focused the box must not collapse the selection again
+            el.addEventListener ('mouseup', function (ev) {
+                if (!justFocused) return;
+                justFocused = false;
+                ev.preventDefault ();
+                select_all ();
             }, true);
 
             el.addEventListener ('keydown', function (ev) {

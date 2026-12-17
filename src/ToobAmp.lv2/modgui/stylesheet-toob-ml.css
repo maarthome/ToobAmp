@@ -87,6 +87,18 @@
     overflow: hidden;
 }
 
+/* the number boxes are editable: show the selection, and a text cursor */
+.toob-ml .toob-value {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: text;
+}
+
+.toob-ml .toob-value::selection {
+    background: #35cc38;
+    color: #000;
+}
+
 /* gain is hidden by the plugin when the selected model has no gain input */
 .toob-ml .toob-gain.toob-hidden {
     visibility: hidden;
