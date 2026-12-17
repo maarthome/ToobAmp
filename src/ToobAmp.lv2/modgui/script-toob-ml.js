@@ -39,6 +39,75 @@ function (event, funcs)
         }
     }
 
+    // Frequency response of the plugin's Baxandall/James tone stack in dB: the same
+    // analog prototype, taper, mid gain and warped bilinear mapping as the DSP.
+    var TOOB_FS = 48000, TOOB_FC = 300;
+    function toob_response_db (f, bass, mid, treble)
+    {
+        function clamp (v) { return v > 1 ? 1 : (v < 0 ? 0 : v); }
+        function taper (v) { return Math.exp (Math.LN10 * (v - 1) * 2); }
+        var Pb = taper (clamp (bass - mid + 0.5)), Pt = taper (clamp (treble - mid + 0.5));
+        var Pb2 = Pb * Pb, Pt2 = Pt * Pt, PbPt = Pb * Pt;
+        var a = [
+            9.34E10,
+            -2.975E9 * Pb2 + 3.251E9 * Pb + 7.948E8 * Pt + 2.934E8,
+            2.344E5 - 7.761E6 * Pb2 + 1.885E7 * PbPt + 8.434E6 * Pb + 1.593e6 * Pt - 1.403e6 * Pt2 - 1.714e7 * Pb2 * Pt,
+            -33269 * Pb * Pt2 + 5667 * Pb + 37452 * PbPt - 5311 * Pb2 + 335.3 * (Pt - Pt2)
+                - 34433 * Pb2 * Pt + 30250 * Pb2 * Pt2 + 39.6,
+            7.381 * (PbPt + Pb2 * Pt2 - Pb * Pt2 - Pb2 * Pt) + 0.8712 * (Pb - Pb2)
+        ];
+        var b = [
+            8.333E10 * Pb + 1.833E9,
+            7.083E8 * PbPt - 3.083E8 * Pb2 + 4.794E8 * Pb + 1.558E7 * Pt,
+            844320 * Pb - 2.808e6 * Pb2 * Pt + 232280 * Pt + 4.464e6 * PbPt - 754230 * Pb2 - 1.25e6 * Pb * Pt2 - 27500 * Pt2 + 10010,
+            220.2 * (Pb - Pb2) + 8310 * PbPt - 7409 * Pb2 * Pt + 100.1 * Pt + 2750 * Pb2 * Pt2 - 60.6 * Pt2 - 3294.5 * Pb * Pt2,
+            2.202 * (PbPt - Pb2 * Pt) + 1.331 * (Pb2 * Pt2 - Pb * Pt2)
+        ];
+        // digital filter = analog prototype at the warped frequency (bilinear, matched at Fc)
+        var K = 2 * Math.PI * TOOB_FC / Math.tan (Math.PI * TOOB_FC / TOOB_FS);
+        var w = K * Math.tan (Math.PI * f / TOOB_FS);
+        // s = jw, so s^k cycles 1, jw, -w^2, -jw^3, w^4
+        var nr = 0, ni = 0, dr = 0, di = 0, p = 1;
+        for (var k = 0; k < 5; k++)
+        {
+            var re = 0, im = 0;
+            switch (k & 3) { case 0: re = p; break; case 1: im = p; break; case 2: re = -p; break; case 3: im = -p; break; }
+            nr += b[k] * re; ni += b[k] * im; dr += a[k] * re; di += a[k] * im;
+            p *= w;
+        }
+        var mag = Math.sqrt ((nr * nr + ni * ni) / (dr * dr + di * di));
+        return 20 * Math.log10 (mag) + (2 * mid - 1) * 15 + 17.41;
+    }
+
+    // The EQ response plot: 30 Hz .. 22 kHz on a log scale, +/-20 dB, drawn from the
+    // bass, mid and treble knobs the way the plugin itself computes its response.
+    function draw_eq (icon)
+    {
+        var s = icon.data ('toobEq');
+        if (!s) { s = {bass: 0.5, mid: 0.5, treble: 0.5}; icon.data ('toobEq', s); }
+        var W = 158, H = 93, N = 80, pts = [];
+        var lo = Math.log (30), hi = Math.log (22050);
+        for (var i = 0; i < N; i++)
+        {
+            var f = Math.exp (lo + (hi - lo) * i / (N - 1));
+            var db = toob_response_db (f, s.bass, s.mid, s.treble);
+            if (!(db > -20)) db = -20;
+            if (db > 20) db = 20;
+            pts.push ((W * i / (N - 1)).toFixed (1) + ',' + (H / 2 - db / 20 * H / 2).toFixed (1));
+        }
+        var line = icon.find ('.toob-plot-curve polyline');
+        if (line.length) line[0].setAttribute ('points', pts.join (' '));
+    }
+
+    function set_eq (icon, symbol, value)
+    {
+        var s = icon.data ('toobEq');
+        if (!s) { s = {bass: 0.5, mid: 0.5, treble: 0.5}; icon.data ('toobEq', s); }
+        if (symbol != 'bass' && symbol != 'mid' && symbol != 'treble') return;
+        s[symbol] = value;
+        draw_eq (icon);
+    }
+
     // Shows the loaded file's name, and keeps its full path where the folder
     // browser can find it.
     function set_path (icon, role, value, empty)
@@ -221,16 +290,19 @@ function (event, funcs)
     if (event.type == 'start') {
         try { check_model_slot (event.icon); setup_browser (event.icon); } catch (e) { }
         set_meter (event.icon, -35.0);
+        draw_eq (event.icon);
         if (event.ports) {
             for (var i = 0; i < event.ports.length; i++) {
                 var p = event.ports[i];
                 if (p.symbol == 'trimOut')    set_meter (event.icon, p.value);
                 if (p.symbol == 'gainEnable') set_gain_enable (event.icon, p.value);
+                set_eq (event.icon, p.symbol, p.value);
             }
         }
     } else if (event.type == 'change') {
         if (event.uri == MODEL_URI)       set_path (event.icon, 'model', event.value, 'None');
         else if (event.symbol == 'trimOut')    set_meter (event.icon, event.value);
         else if (event.symbol == 'gainEnable') set_gain_enable (event.icon, event.value);
+        else set_eq (event.icon, event.symbol, event.value);
     }
 }

@@ -30,6 +30,10 @@ each plugin's Cairo UI.
   and your own class, keep the handle at `z-index: 1`, and give every control a higher z-index.
 * **Model box.** A click anywhere on the file-name box opens the list. No "..."
   decoration; just the folder button on the left.
+* **Response plots.** A plot the native UI fills from an atom port cannot be read by a
+  modgui, so draw it in the script from the knob values, using the same maths as the
+  DSP (ToobML: `toob_response_db` in `script-toob-ml.js`, checked against the plugin's
+  C++ to 0.0000 dB). Update it on every `change` event for those knobs.
 * **Audio jacks.** Use the standard `mod-pedal-input` / `mod-pedal-output` wrappers
   with the `{{#effect.ports.audio.input}}` / `.output` loops, as in the Ratatouille
   GUI. Hand-placed jacks come out wrong.

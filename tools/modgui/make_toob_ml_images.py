@@ -149,10 +149,19 @@ def draw(ctx):
         ctx.move_to(x + 0.5, 155)
         ctx.line_to(x + 0.5, 250)
     ctx.stroke()
+    ctx.set_source_rgb(0x3d / 255, 0x3d / 255, 0x3d / 255)
+    ctx.set_line_width(1)
+    ctx.move_to(379, 202.5)
+    ctx.line_to(537, 202.5)
+    ctx.stroke()
     ctx.set_source_rgb(*GREEN)
     ctx.set_line_width(2)
-    ctx.move_to(378, 202)
-    ctx.line_to(538, 202)
+    n = 80
+    for i in range(n):
+        f = math.exp(math.log(30) + (math.log(22050) - math.log(30)) * i / (n - 1))
+        db = max(-20.0, min(20.0, toob_response_db(f, 0.5, 0.5, 0.5)))
+        x, y = 379 + 158 * i / (n - 1), 202.5 - db / 20 * 46.5
+        (ctx.move_to if i == 0 else ctx.line_to)(x, y)
     ctx.stroke()
 
     group(ctx, 170, 312, 302, 148, "TRANSFORMER SAG")
@@ -183,6 +192,30 @@ def draw(ctx):
     ctx.set_source_rgb(*LABEL)
     ctx.move_to(134, H - 48 + 13 + 15)
     ctx.show_text("made by Robin Davies")
+
+
+def toob_response_db(f, bass, mid, treble, fs=48000.0, fc=300.0):
+    """The plugin's Baxandall/James tone stack in dB (same maths as the GUI script)."""
+    clamp = lambda v: min(1.0, max(0.0, v))
+    taper = lambda v: math.exp(math.log(10) * (v - 1) * 2)
+    Pb, Pt = taper(clamp(bass - mid + 0.5)), taper(clamp(treble - mid + 0.5))
+    Pb2, Pt2, PbPt = Pb * Pb, Pt * Pt, Pb * Pt
+    a = [9.34E10,
+         -2.975E9 * Pb2 + 3.251E9 * Pb + 7.948E8 * Pt + 2.934E8,
+         2.344E5 - 7.761E6 * Pb2 + 1.885E7 * PbPt + 8.434E6 * Pb + 1.593e6 * Pt - 1.403e6 * Pt2 - 1.714e7 * Pb2 * Pt,
+         -33269 * Pb * Pt2 + 5667 * Pb + 37452 * PbPt - 5311 * Pb2 + 335.3 * (Pt - Pt2)
+         - 34433 * Pb2 * Pt + 30250 * Pb2 * Pt2 + 39.6,
+         7.381 * (PbPt + Pb2 * Pt2 - Pb * Pt2 - Pb2 * Pt) + 0.8712 * (Pb - Pb2)]
+    b = [8.333E10 * Pb + 1.833E9,
+         7.083E8 * PbPt - 3.083E8 * Pb2 + 4.794E8 * Pb + 1.558E7 * Pt,
+         844320 * Pb - 2.808e6 * Pb2 * Pt + 232280 * Pt + 4.464e6 * PbPt - 754230 * Pb2 - 1.25e6 * Pb * Pt2 - 27500 * Pt2 + 10010,
+         220.2 * (Pb - Pb2) + 8310 * PbPt - 7409 * Pb2 * Pt + 100.1 * Pt + 2750 * Pb2 * Pt2 - 60.6 * Pt2 - 3294.5 * Pb * Pt2,
+         2.202 * (PbPt - Pb2 * Pt) + 1.331 * (Pb2 * Pt2 - Pb * Pt2)]
+    k = 2 * math.pi * fc / math.tan(math.pi * fc / fs)
+    s = 1j * k * math.tan(math.pi * f / fs)
+    num = sum(b[i] * s ** i for i in range(5))
+    den = sum(a[i] * s ** i for i in range(5))
+    return 20 * math.log10(abs(num / den)) + (2 * mid - 1) * 15 + 17.41
 
 
 def render(path, width, height):
