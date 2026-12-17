@@ -195,18 +195,6 @@ def draw(ctx):
     cell(ctx, 274, 322, "SAG FEEDBACK", "0.00", -135)
     cell(ctx, 370, 322, "SAGF", "13.0hz", -45)
 
-    # on / off switch (shown "on")
-    text(ctx, "ON/OFF", 614, 24, 10, LABEL)
-    rounded(ctx, 591.5, 48.5, 45, 23, 11.5)
-    ctx.set_source_rgb(0x1d / 255, 0x4f / 255, 0x1f / 255)
-    ctx.fill_preserve()
-    ctx.set_source_rgb(*GREEN)
-    ctx.set_line_width(1)
-    ctx.stroke()
-    ctx.arc(591 + 24 + 9, 48 + 12, 9, 0, 2 * math.pi)
-    ctx.set_source_rgb(*GREEN)
-    ctx.fill()
-
     # footer
     ctx.set_source_rgb(0x12 / 255, 0x12 / 255, 0x12 / 255)
     ctx.rectangle(0, H - 48, W, 48)
