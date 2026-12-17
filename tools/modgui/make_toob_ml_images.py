@@ -165,6 +165,11 @@ def draw(ctx):
     for f, label in ((100, "100"), (300, "300"), (1000, "1k"), (3000, "3k"), (10000, "10k"), (20000, "20k")):
         text(ctx, label, fx(f), 265, 9, (0xa9 / 255,) * 3)
     text(ctx, "Hz", 458, 277, 9, (0x7d / 255,) * 3)
+    ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(9)
+    ctx.set_source_rgb(0xa9 / 255, 0xa9 / 255, 0xa9 / 255)
+    ctx.move_to(379, 265)          # "30" starts at the plot's left edge
+    ctx.show_text("30")
     for y, label in ((156, "+20"), (202, "0 dB"), (248, "-20")):
         ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
         ctx.set_font_size(9)
