@@ -24,10 +24,11 @@ each plugin's Cairo UI.
 * **Drag handle.** Every template needs an element with `mod-role="drag-handle"`
   filling the panel, *under* the controls. Without one mod-ui makes the plugin
   immovable. Give decorative elements `pointer-events: none` so a click on them
-  reaches the handle. Do **not** give the handle the class
-  `mod-drag-handle`: mod-ui styles that class with `z-index: 20`, which lifts the
-  handle above the controls and swallows their clicks. Use the `mod-role` attribute
-  and your own class, keep the handle at `z-index: 1`, and give every control a higher z-index.
+  reaches the handle. The handle **must** have the class
+  `mod-drag-handle` as well: mod-ui zooms into a plugin only when the click lands on an
+  element with that class. mod-ui styles the class with `z-index: 20`, which would cover
+  the controls, so force it back with `.<plugin> .<own-handle-class>.mod-drag-handle { z-index: 1 !important }`
+  and give every control a higher z-index.
 * **Model box.** A click anywhere on the file-name box opens the list. No "..."
   decoration; just the folder button on the left.
 * **Response plots.** A plot the native UI fills from an atom port cannot be read by a

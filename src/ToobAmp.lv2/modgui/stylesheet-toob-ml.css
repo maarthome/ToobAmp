@@ -343,8 +343,11 @@
 }
 
 /* the handle is stacked at the bottom, so every control must sit above it */
-.toob-ml .toob-drag-handle {
-    z-index: 1;
+/* mod-ui zooms into a plugin only when the click lands on an element with the class
+   mod-drag-handle, so the handle keeps it. mod-ui gives that class z-index 20, which
+   would cover the controls, so the handle's level is forced back down here. */
+.toob-ml .toob-drag-handle.mod-drag-handle {
+    z-index: 1 !important;
 }
 
 .toob-ml .toob-knob,
