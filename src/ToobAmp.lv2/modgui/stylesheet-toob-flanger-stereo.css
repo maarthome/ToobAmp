@@ -1,0 +1,229 @@
+/* TooB BF-2 Stereo Flanger - MOD GUI
+ * Same look as the TooB ML Amplifier GUI: dark panel, white knobs, value boxes.
+ */
+
+.toob-flanger-stereo {
+    position: relative;
+    width: 610px;
+    height: 196px;
+    font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #e8e8e8;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.toob-flanger-stereo .toob-panel {
+    position: absolute;
+    left: 0; top: 0;
+    width: 610px;
+    height: 196px;
+    background: #1c1c1c;
+    border: 1px solid #0b0b0b;
+    border-radius: 4px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* ---------------- control cells ---------------- */
+
+.toob-flanger-stereo .toob-cell {
+    position: absolute;
+    width: 100px;
+    text-align: center;
+}
+
+.toob-flanger-stereo .toob-label {
+    display: block;
+    font-size: 10px;
+    line-height: 12px;
+    letter-spacing: 0.8px;
+    color: #b4b4b4;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.toob-flanger-stereo .toob-knob {
+    width: 60px;
+    height: 60px;
+    margin: 4px auto 0 auto;
+    cursor: ns-resize;
+}
+
+.toob-flanger-stereo .toob-knob-svg {
+    width: 60px;
+    height: 60px;
+    display: block;
+    overflow: visible;
+}
+
+.toob-flanger-stereo .toob-knob-ring {
+    fill: none;
+    stroke: #c9c9c9;
+    stroke-width: 9;
+}
+
+/* the slot is punched out of the ring in the panel colour */
+.toob-flanger-stereo .toob-knob-slot {
+    stroke: #1c1c1c;
+    stroke-width: 10;
+    stroke-linecap: butt;
+}
+
+.toob-flanger-stereo .toob-knob-pointer {
+    stroke: #cfcfcf;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.toob-flanger-stereo .toob-value {
+    width: 86px;
+    margin: 8px auto 0 auto;
+    padding-bottom: 3px;
+    font-size: 13px;
+    line-height: 16px;
+    color: #ededed;
+    border-bottom: 1px solid #4a4a4a;
+    white-space: nowrap;
+    overflow: hidden;
+    /* the number boxes are editable: show the selection, and a text cursor */
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: text;
+}
+
+.toob-flanger-stereo .toob-value::selection {
+    background: #35cc38;
+    color: #000;
+}
+
+/* ---------------- on / off switch ---------------- */
+
+.toob-flanger-stereo .toob-switch {
+    position: absolute;
+    width: 56px;
+    text-align: center;
+}
+
+.toob-flanger-stereo .toob-pill {
+    position: relative;
+    z-index: 30;
+    width: 46px;
+    height: 24px;
+    margin: 22px auto 0 auto;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.toob-flanger-stereo .toob-pill-light {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 1px solid #5a5a5a;
+    border-radius: 12px;
+    background: #262626;
+}
+
+.toob-flanger-stereo .toob-pill-light i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #8a8a8a;
+}
+
+.toob-flanger-stereo .toob-pill-light.on {
+    border-color: #35cc38;
+    background: #1d4f1f;
+}
+
+.toob-flanger-stereo .toob-pill-light.on i {
+    left: 24px;
+    background: #35cc38;
+}
+
+/* ---------------- footer ---------------- */
+
+.toob-flanger-stereo .toob-footer {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 48px;
+    background: #121212;
+    border-top: 1px solid #2e2e2e;
+    box-sizing: border-box;
+}
+
+/* the logo SVG is 300 x 36: the mark and the plugin's full name */
+.toob-flanger-stereo .toob-logo {
+    position: absolute;
+    left: 14px;
+    top: 6px;
+    width: 290px;
+    height: 36px;
+    background: url(/resources/img/ToobFlangerStereoLogo.svg{{{ns}}}) no-repeat 0 0;
+    background-size: 300px 36px;
+}
+
+.toob-flanger-stereo .toob-credit {
+    position: absolute;
+    left: 318px;
+    top: 13px;
+    font-size: 14px;
+    line-height: 20px;
+    font-style: italic;
+    color: #b4b4b4;
+    white-space: nowrap;
+}
+
+/* ---------------- audio jacks ---------------- */
+/* mod-ui positions the jack wrappers left and right of the pedal; this centres them */
+
+.toob-flanger-stereo .mod-pedal-input,
+.toob-flanger-stereo .mod-pedal-output {
+    top: 78px;
+}
+
+/* ---------------- dragging ---------------- */
+/* The handle fills the panel. Only the controls take the mouse; everything else
+   lets the click through to the handle underneath, so the plugin can be moved by
+   its background and labels. */
+
+.toob-flanger-stereo .toob-drag-handle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    cursor: move;
+}
+
+.toob-flanger-stereo .toob-cell,
+.toob-flanger-stereo .toob-switch,
+.toob-flanger-stereo .toob-label,
+.toob-flanger-stereo .toob-footer,
+.toob-flanger-stereo .toob-logo,
+.toob-flanger-stereo .toob-credit {
+    pointer-events: none;
+}
+
+.toob-flanger-stereo .toob-knob,
+.toob-flanger-stereo .toob-value {
+    pointer-events: auto;
+}
+
+/* mod-ui zooms into a plugin only when the click lands on an element with the class
+   mod-drag-handle, so the handle keeps it. mod-ui gives that class z-index 20, which
+   would cover the controls, so the handle's level is forced back down here. */
+.toob-flanger-stereo .toob-drag-handle.mod-drag-handle {
+    z-index: 1 !important;
+}
+
+.toob-flanger-stereo .toob-knob,
+.toob-flanger-stereo .toob-value {
+    position: relative;
+    z-index: 30;
+}

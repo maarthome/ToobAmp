@@ -14,6 +14,7 @@ each plugin's Cairo UI.
 | Plugin | GUI |
 |---|---|
 | TooB ML Amplifier (`toob-ml`) | `src/ToobAmp.lv2/modgui/icon-toob-ml.html` |
+| TooB BF-2 Stereo Flanger (`toob-flanger-stereo`) | `src/ToobAmp.lv2/modgui/icon-toob-flanger-stereo.html` |
 
 ## Conventions for every plugin GUI
 
