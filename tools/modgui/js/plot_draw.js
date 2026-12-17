@@ -1,0 +1,108 @@
+    // ---- plot window ----------------------------------------------------------
+    // The plugin's own X11 GUI draws this from a patch property that mod-ui does not
+    // deliver, so it is drawn here from the control values, with the same maths.
+    var PLOT = @@PLOT@@;
+
+    function plot_values (icon)
+    {
+        var v = icon.data ('toobVals');
+        if (!v) { v = {}; for (var k in PLOT.defaults) { v[k] = PLOT.defaults[k]; } icon.data ('toobVals', v); }
+        return v;
+    }
+
+    function plot_store (icon, key, value)
+    {
+        if (key in PLOT.defaults) {
+            plot_values (icon)[key] = parseFloat (value);
+            plot_redraw (icon);
+        }
+    }
+
+    // The window is drawn like the one on the TooB ML: a black window with a dark grid and a green
+    // curve, the frequency scale (Hz) below it and the level scale (dB) at its right.
+    var SC = 2, RIGHT = 26 * SC, BELOW = 24 * SC;     // the canvas has twice the CSS resolution
+
+    function plot_font (g, size, color)
+    {
+        g.font = (size * SC) + 'px Roboto, Helvetica, Arial, sans-serif';
+        g.fillStyle = color;
+    }
+
+    function plot_curve (icon, canvas, fn)
+    {
+        var W = canvas.width, H = canvas.height, g = canvas.getContext ('2d');
+        var PW = W - RIGHT, PH = H - BELOW;
+        g.clearRect (0, 0, W, H);
+        g.fillStyle = '#000';
+        g.fillRect (0, 0, PW, PH);
+        var lnL = Math.log (PLOT.xLeft), lnR = Math.log (PLOT.xRight);
+        var fx = function (f) { return (Math.log (f) - lnL) / (lnR - lnL) * PW; };
+        var span = PLOT.yTop - PLOT.yBottom;
+        var fy = function (db) { return (PLOT.yTop - db) / span * PH; };
+        g.lineWidth = 1;
+        for (var decade = 1; decade <= 10000; decade *= 10) {
+            for (var m = 1; m < 10; m++) {
+                var f = decade * m;
+                if (f < PLOT.xLeft || f > PLOT.xRight) continue;
+                g.strokeStyle = (m == 1) ? '#3a3a3a' : '#232323';
+                var x = Math.round (fx (f)) + 0.5;
+                g.beginPath (); g.moveTo (x, 0); g.lineTo (x, PH); g.stroke ();
+            }
+        }
+        for (var db = Math.ceil (PLOT.yBottom / 10) * 10; db <= PLOT.yTop; db += 10) {
+            var y = Math.round (fy (db)) + 0.5;
+            g.strokeStyle = db == 0 ? '#3d3d3d' : '#232323';
+            g.beginPath (); g.moveTo (0, y); g.lineTo (PW, y); g.stroke ();
+        }
+        g.strokeStyle = '#35cc38';
+        g.lineWidth = 2 * SC;
+        g.lineJoin = 'round';
+        g.beginPath ();
+        for (var px = 0; px <= PW; px += 2) {
+            var fr = Math.exp (lnL + (lnR - lnL) * px / PW);
+            var d = fn (fr);
+            if (!(d > -200)) d = -200;
+            var py = fy (d);
+            if (py < -4) py = -4; else if (py > PH + 4) py = PH + 4;
+            if (px == 0) g.moveTo (px, py); else g.lineTo (px, py);
+        }
+        g.stroke ();
+        // the window's border, over the curve
+        g.strokeStyle = '#2a2a2a';
+        g.lineWidth = 1;
+        g.strokeRect (0.5, 0.5, PW - 1, PH - 1);
+        // frequency scale
+        plot_font (g, 9, '#a9a9a9');
+        g.textBaseline = 'top';
+        [30, 100, 300, 1000, 3000, 10000, 20000].forEach (function (f) {
+            if (f < PLOT.xLeft || f > PLOT.xRight) return;
+            var label = f >= 1000 ? (f / 1000) + 'k' : '' + f;
+            if (f == PLOT.xLeft) { g.textAlign = 'left'; g.fillText (label, 1 * SC, PH + 3 * SC); }
+            else { g.textAlign = 'center'; g.fillText (label, fx (f), PH + 3 * SC); }
+        });
+        plot_font (g, 9, '#7d7d7d');
+        g.textAlign = 'center';
+        g.fillText ('Hz', PW / 2, PH + 14 * SC);
+        // level scale
+        plot_font (g, 9, '#a9a9a9');
+        g.textAlign = 'left';
+        g.textBaseline = 'middle';
+        for (var l = Math.ceil (PLOT.yBottom / 10) * 10; l <= PLOT.yTop; l += 10) {
+            var ly = Math.min (PH - 5 * SC, Math.max (5 * SC, fy (l)));
+            g.fillText (l == 0 ? '0 dB' : (l > 0 ? '+' + l : '' + l), PW + 5 * SC, ly);
+        }
+    }
+
+    function plot_redraw (icon)
+    {
+        icon.find ('canvas[toob-role=response]').each (function () {
+            try {
+                if (typeof plot_custom == 'function') { plot_custom (this, plot_values (icon)); }
+                else { plot_curve (icon, this, plot_function (plot_values (icon))); }
+            } catch (e) { }
+        });
+        icon.find ('canvas[toob-role=tuner]').each (function () {
+            try { tuner_draw (this, plot_values (icon)); } catch (e) { }
+        });
+    }
+

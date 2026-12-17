@@ -95,3 +95,19 @@ to TooB Neural Amp Modeler.
 The 34 factory models in `src/ToobAmp.lv2/models/tones` live inside the bundle,
 where mod-ui does not look. Copy them into the user-files tree to see them in
 the browser.
+
+## Generated GUIs for all other plugins
+
+`tools/modgui/generate_toob_guis.py` builds a MOD GUI for every plugin except the hand-made ToobML and
+BF-2 Stereo Flanger. It reads the plugin TTL, follows the original port groups (titled frames), appends
+a `modgui:gui` block to `ttl.in/<Plugin>.ttl.in` and writes icon/stylesheet/script/screenshot/thumbnail
+files into `src/ToobAmp.lv2/modgui/`. Run `python3 -I tools/modgui/generate_toob_guis.py [plugin-tail ...]`
+(`SKIP_IMAGES=1` skips screenshots). Regenerate all plugins after `git checkout src/ToobAmp.lv2/ttl.in`.
+
+Frequency windows (Hz horizontal, dB vertical, as in ToobML) are drawn in JS from the control values
+(`tools/modgui/js/plot_*.js`, `kind_*.js`), ported from the C++ filters: Parametric EQ, 3-Band EQ, Tone,
+CabSim, Input Stage; Tremolo has an LFO window; Tuner has a needle fed by the FREQ port.
+Layout: window on top with ON/OFF + PRESET beside it (CabSim style).
+
+Not done: Tone Stack and NAM windows, Power Stage 2 curves, Spectrum, VU bars (need DSP output ports),
+Looper LEDs.
