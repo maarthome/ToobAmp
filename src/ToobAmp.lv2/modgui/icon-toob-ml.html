@@ -171,11 +171,23 @@
         <!-- ---------- footer ---------- -->
         <div class="toob-footer">
             <div class="toob-logo"></div>
-            <span class="toob-credit">: made by Robin Davies</span>
+            <span class="toob-credit">made by Robin Davies</span>
         </div>
 
     </div>
 
-    <div class="mod-audio-input" mod-role="input-audio-port" mod-port-symbol="in"></div>
-    <div class="mod-audio-output" mod-role="output-audio-port" mod-port-symbol="out"></div>
+    <div class="mod-pedal-input">
+        {{#effect.ports.audio.input}}
+        <div class="mod-input mod-input-disconnected" title="{{name}}" mod-role="input-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-input-image"></div>
+        </div>
+        {{/effect.ports.audio.input}}
+    </div>
+    <div class="mod-pedal-output">
+        {{#effect.ports.audio.output}}
+        <div class="mod-output mod-output-disconnected" title="{{name}}" mod-role="output-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-output-image"></div>
+        </div>
+        {{/effect.ports.audio.output}}
+    </div>
 </div>

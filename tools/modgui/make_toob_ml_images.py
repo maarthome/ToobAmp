@@ -133,7 +133,6 @@ def draw(ctx):
     ctx.set_source_rgb(*TEXT)
     ctx.move_to(206, 66)
     ctx.show_text("BluesJR")
-    text(ctx, "\u2022\u2022\u2022", 360, 66, 14, (0xcf / 255,) * 3)
 
     group(ctx, 80, 142, 478, 146, "EQ")
     cell(ctx, 92, 152, "BASS", "0.50", 0)
@@ -183,7 +182,7 @@ def draw(ctx):
     ctx.set_font_size(14)
     ctx.set_source_rgb(*LABEL)
     ctx.move_to(134, H - 48 + 13 + 15)
-    ctx.show_text(": made by Robin Davies")
+    ctx.show_text("made by Robin Davies")
 
 
 def render(path, width, height):

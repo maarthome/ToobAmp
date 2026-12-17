@@ -150,21 +150,12 @@
 }
 
 .toob-ml .mod-enumerated .mod-enumerated-selected {
-    padding: 4px 26px 4px 28px;
+    padding: 4px 8px 4px 28px;
     text-align: left;
     border-bottom: 1px solid #4a4a4a;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.toob-ml .mod-enumerated .mod-enumerated-selected:after {
-    content: "\2022\2022\2022";
-    position: absolute;
-    right: 4px;
-    top: 4px;
-    letter-spacing: 1px;
-    color: #cfcfcf;
 }
 
 .toob-ml .mod-enumerated .mod-enumerated-list {
@@ -282,16 +273,10 @@
 }
 
 /* ---------------- audio jacks ---------------- */
+/* mod-ui positions the jack wrappers left and right of the pedal; this centres them */
 
-.toob-ml .mod-audio-input {
-    position: absolute;
-    left: -14px;
-    top: 240px;
-}
-
-.toob-ml .mod-audio-output {
-    position: absolute;
-    right: -14px;
+.toob-ml .mod-pedal-input,
+.toob-ml .mod-pedal-output {
     top: 240px;
 }
 

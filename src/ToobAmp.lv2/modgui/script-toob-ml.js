@@ -177,6 +177,15 @@ function (event, funcs)
                     ev.preventDefault ();
                 })
                 .appendTo (g.e.parent ());
+            // a click on the file name box opens the list, as in Ratatouille
+            g.sel.on ('mousedown click dblclick', function (ev) {
+                ev.stopPropagation ();
+                ev.preventDefault ();
+                if (ev.type != 'mousedown') return;
+                if (g.list.is (':visible')) { g.list.hide (); return; }
+                render (g, dir_of (g));
+                g.list.show ();
+            });
             render (g, root);
         }) (groups[i]);
 

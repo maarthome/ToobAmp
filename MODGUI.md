@@ -17,7 +17,7 @@ each plugin's Cairo UI.
 
 ## Conventions for every plugin GUI
 
-* **Credit line.** The footer reads "`<Plugin name>`: made by Robin Davies": the
+* **Credit line.** The footer shows the plugin's logo followed by "made by Robin Davies": the
   plugin's logo (the SVGs in `src/resources/`, copied into `modgui/img/`) followed
   by the credit text. Use that logo, not a symbol character: a character the
   browser's font lacks shows as an empty box.
@@ -25,6 +25,11 @@ each plugin's Cairo UI.
   filling the panel, *under* the controls. Without one mod-ui makes the plugin
   immovable. Give decorative elements `pointer-events: none` so a click on them
   reaches the handle.
+* **Model box.** A click anywhere on the file-name box opens the list. No "..."
+  decoration; just the folder button on the left.
+* **Audio jacks.** Use the standard `mod-pedal-input` / `mod-pedal-output` wrappers
+  with the `{{#effect.ports.audio.input}}` / `.output` loops, as in the Ratatouille
+  GUI. Hand-placed jacks come out wrong.
 * **File browsing.** A plugin with a file parameter uses the folder browser in
   `script-toob-ml.js` (`setup_browser`), which is the one in the Ratatouille GUI:
   it starts in the loaded file's folder, can go up as far as `user-files` and down
