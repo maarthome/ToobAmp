@@ -38,6 +38,10 @@ each plugin's Cairo UI.
   with labels (100, 300, 1k, 3k, 10k) under it and dB labels at its side.
 * **Editing a value.** A click selects the whole value (highlighted); the first digit, dot or minus typed clears the
   old value, and Esc cancels the edit and restores the original (`setup_value_fields`).
+* **On/off switch.** An element with `mod-role="bypass"` containing one with
+  `mod-role="bypass-light"`; mod-ui toggles the bypass and gives the light the class `on`
+  while the plugin is active and `off` while it is bypassed. ToobML uses a green pill
+  toggle at the top right (a power-symbol button would look like the knobs). Keep it above the drag handle.
 * **Audio jacks.** Use the standard `mod-pedal-input` / `mod-pedal-output` wrappers
   with the `{{#effect.ports.audio.input}}` / `.output` loops, as in the Ratatouille
   GUI. Hand-placed jacks come out wrong.
