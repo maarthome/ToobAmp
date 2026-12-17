@@ -8,6 +8,7 @@
 # Environment overrides:
 #   JOBS       parallel compile jobs (default 1: a few ToobAmp sources need over 1 GB each,
 #              and on a 4 GB Pi more jobs make it swap to the SD card and crawl)
+#   ARCH_PROFILE  A76 (Pi 5, default), A72 (Pi 4), NATIVE or DEFAULT
 #   SWAP_GB    size of the temporary swap file (default 4)
 
 set -euo pipefail
@@ -49,9 +50,10 @@ free -h
 # --- build ----------------------------------------------------------------
 git submodule update --init --recursive
 
-if [ ! -d build ]; then
-    cmake -S . -B build -D CMAKE_BUILD_TYPE=RelWithDebInfo
-fi
+# A76 = Cortex-A76 (Raspberry Pi 5) code generation. The project default is A72 (Pi 4).
+# Configure every time so an old build directory picks the profile up; the first run after a
+# change recompiles everything.
+cmake -S . -B build -D CMAKE_BUILD_TYPE=RelWithDebInfo -D TOOB_AARCH_OPTIMIZATIONS="${ARCH_PROFILE:-A76}"
 
 echo "Building with $JOBS job(s)"
 cmake --build build -j"$JOBS"
