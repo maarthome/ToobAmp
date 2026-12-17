@@ -162,9 +162,14 @@
 }
 
 .toob-ml .mod-enumerated .mod-enumerated-selected {
-    padding: 4px 8px 4px 28px;
+    height: 24px;
+    line-height: 22px;
+    padding: 0 8px 0 28px;
+    box-sizing: border-box;
     text-align: left;
-    border-bottom: 1px solid #4a4a4a;
+    border: 1px solid #5a5a5a;
+    border-radius: 4px;
+    background-color: #262626;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
