@@ -318,6 +318,21 @@
     pointer-events: auto;
 }
 
+/* the handle is stacked at the bottom, so every control must sit above it */
+.toob-ml .toob-drag-handle {
+    z-index: 1;
+}
+
+.toob-ml .toob-knob,
+.toob-ml .toob-value {
+    position: relative;
+    z-index: 30;
+}
+
+.toob-ml .toob-model-slot {
+    z-index: 30;
+}
+
 /* ---------------- folder browsing ---------------- */
 /* rows and button are added by script-toob-ml.js, as in the Ratatouille GUI */
 
