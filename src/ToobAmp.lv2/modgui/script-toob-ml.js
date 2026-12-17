@@ -355,7 +355,54 @@ function (event, funcs)
         });
     }
 
+
+    // Presets. mod-ui puts the plugin's presets in the list; it loads one when the
+    // mod-role="presets" element fires "change" with the preset URI as its value, and
+    // marks the current one with the class "selected" (also when it was loaded elsewhere).
+    function setup_presets (icon)
+    {
+        var box   = icon.find ('[mod-role=presets]');
+        var name  = box.find ('[toob-role=preset-name]');
+        var list  = box.find ('[toob-role=preset-list]');
+        if (box.length == 0) { return; }
+        if (box.data ('toob-ready')) { return; }
+        box.data ('toob-ready', true);
+
+        function show_current ()
+        {
+            var sel = list.find ('.selected');
+            if (sel.length > 0) { name.text (sel.first ().text ()); }
+        }
+        function close_list () { list.removeClass ('toob-open'); }
+
+        name.on ('click', function (e) {
+            e.stopPropagation ();
+            list.toggleClass ('toob-open');
+        });
+        list.find ('[mod-role=enumeration-option]').on ('click', function (e) {
+            e.stopPropagation ();
+            var item = $(this);
+            box[0].value = item.attr ('mod-uri');
+            box.trigger ('change');
+            list.find ('.selected').removeClass ('selected');
+            item.addClass ('selected');
+            name.text (item.text ());
+            close_list ();
+        });
+        // click anywhere else closes the list
+        $(document).on ('click', function (e) {
+            if ($(e.target).closest (box).length == 0) { close_list (); }
+        });
+        if (window.MutationObserver) {
+            list.find ('[mod-role=enumeration-option]').each (function () {
+                new MutationObserver (show_current).observe (this, { attributes: true, attributeFilter: ['class'] });
+            });
+        }
+        show_current ();
+    }
+
     if (event.type == 'start') {
+        try { setup_presets (event.icon); } catch (e) { }
         try { check_model_slot (event.icon); setup_browser (event.icon); } catch (e) { }
         try { setup_value_fields (event.icon); } catch (e) { }
         set_meter (event.icon, -35.0);

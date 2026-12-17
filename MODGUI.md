@@ -18,6 +18,9 @@ each plugin's Cairo UI.
 
 ## Conventions for every plugin GUI
 
+- **Presets**: a drop-down in the footer (`mod-role="presets"`). It lists `effect.presets`, opens upwards,
+  and loads a preset by firing `change` with the preset URI as its value. The current preset shows its name.
+
 * **Credit line.** The footer shows the plugin's logo followed by "made by Robin Davies": the
   plugin's logo (the SVGs in `src/resources/`, copied into `modgui/img/`) followed
   by the credit text. Use that logo, not a symbol character: a character the
