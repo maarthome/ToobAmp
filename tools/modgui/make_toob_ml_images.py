@@ -109,30 +109,45 @@ def draw(ctx):
     ctx.rectangle(0, 0, W, H)
     ctx.fill()
 
-    cell(ctx, 62, 14, "TRIM", "0.00dB", 0)
-    cell(ctx, 376, 14, "GAIN", "3.00", -45)
-    cell(ctx, 480, 14, "MASTER", "0.00dB", 0)
+    cell(ctx, 14, 14, "TRIM", "0.00dB", 0)
+    cell(ctx, 390, 14, "GAIN", "3.00", -45)
+    cell(ctx, 494, 14, "MASTER", "0.00dB", 0)
 
     # input meter
     ctx.set_source_rgb(0x0a / 255, 0x0a / 255, 0x0a / 255)
-    ctx.rectangle(174, 30, 12, 84)
+    ctx.rectangle(126, 30, 12, 84)
     ctx.fill()
     ctx.set_source_rgb(*GREEN)
-    ctx.rectangle(176, 98, 8, 14)
+    ctx.rectangle(128, 98, 8, 14)
     ctx.fill()
 
-    # model selector
-    text(ctx, "MODEL", 285, 24, 10, LABEL)
-    ctx.set_source_rgb(*LINE)
-    ctx.set_line_width(1)
-    ctx.move_to(198, 70.5)
-    ctx.line_to(372, 70.5)
-    ctx.stroke()
-    ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-    ctx.set_font_size(14)
-    ctx.set_source_rgb(*TEXT)
-    ctx.move_to(206, 66)
-    ctx.show_text("BluesJR")
+    # model selector and preset selector: rounded boxes, 244 wide, label above each
+    def field(label, top, shown, arrow, name):
+        text(ctx, label, 272, top - 4, 10, LABEL)
+        rounded(ctx, 150.5, top + 0.5, 243, 23, 4)
+        ctx.set_source_rgb(0x26 / 255, 0x26 / 255, 0x26 / 255)
+        ctx.fill_preserve()
+        ctx.set_source_rgb(0x5a / 255, 0x5a / 255, 0x5a / 255)
+        ctx.set_line_width(1)
+        ctx.stroke()
+        ctx.select_font_face("sans-serif", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        ctx.set_font_size(14 if name else 12)
+        ctx.set_source_rgb(*TEXT)
+        if name:
+            ctx.move_to(178, top + 17)
+            ctx.show_text(shown)
+        else:
+            ctx.move_to(272 - ctx.text_extents(shown)[4] / 2, top + 16)
+            ctx.show_text(shown)
+            ctx.set_source_rgb(*LABEL)
+            ctx.set_line_width(1.6)
+            ctx.move_to(374, top + 9)
+            ctx.line_to(378, top + 13)
+            ctx.line_to(382, top + 9)
+            ctx.stroke()
+
+    field("MODEL", 28, "BluesJR", False, True)
+    field("PRESET", 90, "Default", True, False)
 
     group(ctx, 80, 142, 502, 146, "EQ")
     cell(ctx, 92, 152, "BASS", "0.50", 0)

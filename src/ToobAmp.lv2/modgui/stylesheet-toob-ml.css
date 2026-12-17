@@ -108,7 +108,7 @@
 
 .toob-ml .toob-vu {
     position: absolute;
-    left: 174px;
+    left: 126px;
     top: 30px;
     width: 12px;
     height: 84px;
@@ -141,9 +141,9 @@
 
 .toob-ml .toob-model {
     position: absolute;
-    left: 198px;
+    left: 150px;
     top: 14px;
-    width: 174px;
+    width: 244px;
     text-align: center;
 }
 
@@ -151,7 +151,7 @@
     position: absolute;
     left: 0;
     top: 14px;
-    width: 174px;
+    width: 244px;
 }
 
 .toob-ml .mod-enumerated {
@@ -516,7 +516,7 @@
     position: absolute;
     left: 0;
     top: 14px;
-    width: 174px;
+    width: 244px;
     height: 24px;
     z-index: 100;
     pointer-events: auto;
@@ -580,9 +580,9 @@
 
 .toob-ml .toob-preset-group {
     position: absolute;
-    left: 198px;
+    left: 150px;
     top: 76px;
-    width: 174px;
+    width: 244px;
     text-align: center;
     z-index: 100;
     pointer-events: none;
