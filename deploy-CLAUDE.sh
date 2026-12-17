@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Deploy the built ToobAmp bundle to a pi-Stomp.
 #
-#   ./CLAUDE-deploy.sh           stage an install and rsync it to the pi-Stomp
-#   DRY=1 ./CLAUDE-deploy.sh    same, but only list what rsync would copy or delete
+#   ./deploy-CLAUDE.sh           stage an install and rsync it to the pi-Stomp
+#   DRY=1 ./deploy-CLAUDE.sh    same, but only list what rsync would copy or delete
 #
-# Run ./CLAUDE-build-pi.sh first. Environment overrides:
+# Run ./build-pi-CLAUDE.sh first. Environment overrides:
 #   TARGET     pi-Stomp ssh target (default pistomp@pistomp.local)
 #   LV2_DIR    LV2 directory on the pi-Stomp (default /home/pistomp/.lv2)
 #   USER_FILES user-files directory on the pi-Stomp (default /home/pistomp/data/user-files)
@@ -20,7 +20,7 @@ STAGE=/tmp/toob-stage
 BUNDLE="$STAGE/usr/lib/lv2/ToobAmp.lv2"
 
 if [ ! -d build ]; then
-    echo "No build directory - run ./CLAUDE-build-pi.sh first." >&2
+    echo "No build directory - run ./build-pi-CLAUDE.sh first." >&2
     exit 1
 fi
 
