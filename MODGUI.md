@@ -84,7 +84,8 @@ mod-ui resolves `mod:fileTypes` against a fixed list of known types
 
 Unknown type names are ignored. ToobML's upstream `"json,mlmodels"` therefore
 matched nothing, and the model browser came up empty. It now declares the same
-set Ratatouille uses, `"nammodel,aidadspmodel,nam,aidiax,json"`, and the file
+type `"aidadspmodel"` (AIDA-X `.json` / `.aidax`, the only files ToobML can read; `.nam` captures
+belong to the Neural Amp Modeler plugin and made ToobML mute its output), and the file
 selector uses mod-ui's `custom-select-path` widget with the same markup, so
 both the mod-ui page and the pi-Stomp hardware display list the same files.
 
