@@ -90,7 +90,10 @@ function (event, funcs)
         for (var i = 0; i < N; i++)
         {
             var f = Math.exp (lo + (hi - lo) * i / (N - 1));
-            var db = toob_response_db (f, s.bass, s.mid, s.treble);
+            // with all three knobs exactly centred the plugin bypasses its tone filter,
+            // so the response is dead flat (the native plot shows the same)
+            var flat = (s.bass == 0.5 && s.mid == 0.5 && s.treble == 0.5);
+            var db = flat ? 0 : toob_response_db (f, s.bass, s.mid, s.treble);
             if (!(db > -20)) db = -20;
             if (db > 20) db = 20;
             pts.push ((W * i / (N - 1)).toFixed (1) + ',' + (H / 2 - db / 20 * H / 2).toFixed (1));

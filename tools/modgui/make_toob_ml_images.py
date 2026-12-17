@@ -185,7 +185,7 @@ def draw(ctx):
     n = 80
     for i in range(n):
         f = math.exp(math.log(30) + (math.log(22050) - math.log(30)) * i / (n - 1))
-        db = max(-20.0, min(20.0, toob_response_db(f, 0.5, 0.5, 0.5)))
+        db = 0.0  # all three knobs centred: the plugin bypasses its tone filter
         x, y = 379 + 158 * i / (n - 1), 202.5 - db / 20 * 46.5
         (ctx.move_to if i == 0 else ctx.line_to)(x, y)
     ctx.stroke()
