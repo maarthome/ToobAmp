@@ -1,5 +1,5 @@
-    // Digital compressor: the static transfer curve (DigitalCompressorDSP.hpp, hard knee, normalised so
-    // 0 dBFS stays at 0 dBFS). Trim, Output and Dry/Wet are left out. The orange handle sets the
+    // Digital compressor: the static transfer curve (DigitalCompressorDSP.hpp, hard knee; the plot leaves out the
+    // makeup, Trim, Volume and Dry/Wet). The orange handle sets the
     // threshold, the green one the ratio. Drawn like the pi-Stomp display's compressor graph.
     var CP = { l: 14 * SC, r: 14 * SC, t: 30 * SC, b: 14 * SC };
 
@@ -11,8 +11,7 @@
 
     function cp_out (T, R, x)
     {
-        var s = 1 - 1 / Math.max (1, R);
-        return x - Math.max (x - T, 0) * s + Math.max (-T, 0) * s;
+        return x <= T ? x : T + (x - T) / Math.max (1, R);
     }
 
     function cp_xr (T) { return T + (0 - T) * 0.6; }
@@ -34,8 +33,8 @@
             var T = (p.x - q.x0) / q.w * 60 - 60;
             res.threshold = Math.round (Math.max (-60, Math.min (0, T)) * 10) / 10;
         } else {
-            var xr = cp_xr (v.threshold), y = -(p.y - q.y0) / q.h * 60;
-            var R = (y >= xr * 0.999) ? 1 : (xr / Math.min (y, -0.01));
+            var T2 = v.threshold, xr = cp_xr (T2), y = -(p.y - q.y0) / q.h * 60;
+            var R = (xr - T2 < 0.5 || y >= xr) ? 1 : (xr - T2) / Math.max (y - T2, 0.01);
             res.ratio = Math.round (Math.max (1, Math.min (20, R)) * 100) / 100;
         }
         return res;
