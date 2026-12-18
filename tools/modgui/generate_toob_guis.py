@@ -507,15 +507,16 @@ def custom_layout(tail, L):
     if tail == "toob-tuner" and plot:
         knobs = [pc for pc in placed if pc["cell"] is not plot]
         ph = 2 * (ROW_H - 14)
-        width = PAD + len(knobs) * CELL + 16 + RIGHT_W + PAD
+        width = PAD + (len(knobs) + 1) * CELL + 16 + RIGHT_W + PAD
         plot["h"] = ph
         top_k = TOP + ph + 14
+        L["display_xy"] = (PAD + len(knobs) * CELL, top_k)
         for i, pc in enumerate(knobs):
             pc["left"], pc["top"] = PAD + i * CELL, top_k
         for pc in placed:
             if pc["cell"] is plot:
                 pc["left"], pc["top"], pc["span"] = PAD - 8, TOP - 8, (width - 2 * PAD + 16) / CELL
-        L["right_x"] = PAD + len(knobs) * CELL + 16
+        L["right_x"] = PAD + (len(knobs) + 1) * CELL + 16
         L["sw_xy"] = (L["right_x"] + (RIGHT_W - 56) // 2, top_k)
         L["pg_xy"] = (L["right_x"], top_k + 46)
         L["width"] = width
@@ -679,6 +680,18 @@ def icon_html(p, L, tail):
                         % (" toob-plot-live" if c.get("draw") in LIVE_PLOTS else "", pc["left"] + 8, pc["top"] + 8, w, h, c["kind"], w * 2, h * 2))
         else:
             html.append(cell_html(c, pc["left"], pc["top"]))
+    if L.get("display_xy"):
+        html.append('''        <!-- which display the tuner shows; the choice is kept per browser -->
+        <div class="toob-cell" style="left:%dpx; top:%dpx;">
+            <span class="toob-label">DISPLAY</span>
+            <div class="toob-disp">
+                <span class="toob-disp-btn" toob-role="display-prev">&#9664;</span>
+                <span class="toob-disp-name" toob-role="display-name">Needle</span>
+                <span class="toob-disp-btn" toob-role="display-next">&#9654;</span>
+            </div>
+        </div>
+
+''' % L["display_xy"])
     sx = L["right_x"] + (RIGHT_W - 56) // 2
     sy = TOP
     if L.get("sw_xy"):
@@ -1474,6 +1487,8 @@ def script(p, L):
     parts.append("        try { setup_value_fields (event.icon); } catch (e) { }\n")
     if L.get("plot") and L["plot"].get("draw") in LIVE_PLOTS:
         parts.append("        try { plot_bind (event.icon, funcs); } catch (e) { }\n")
+    if L.get("plot") and L["plot"].get("draw") == "tuner":
+        parts.append("        try { tuner_setup (event.icon); } catch (e) { }\n")
     if L.get("plot"):
         parts.append("        try { plot_redraw (event.icon); } catch (e) { }\n")
     parts.append("        if (event.ports) {\n            for (var i = 0; i < event.ports.length; i++) {\n"
@@ -1598,6 +1613,45 @@ document.querySelectorAll('.toob-preset-name').forEach(function(e){e.textContent
 
 # ---------------------------------------------------------------------------
 
+TUNER_CSS = '''
+/* the display selector: previous / name / next */
+%(r)s .toob-disp {
+    position: absolute;
+    z-index: 30;
+    pointer-events: auto;
+    left: 6px;
+    top: 24px;
+    width: 88px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #3a3a3a;
+    border: 1px solid #4d4d4d;
+    border-radius: 4px;
+    color: #d0d0d0;
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    user-select: none;
+}
+%(r)s .toob-disp-btn {
+    width: 20px;
+    text-align: center;
+    font-size: 9px;
+    color: #b4b4b4;
+    cursor: pointer;
+    line-height: 28px;
+}
+%(r)s .toob-disp-btn:hover { color: #fff; }
+%(r)s .toob-disp-name {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+}
+'''
+
+
 def main():
     wanted = set(a for a in sys.argv[1:] if not a.startswith("-"))
     plugins = read_plugins()
@@ -1625,6 +1679,8 @@ def main():
         L["nout"] = max(1, sum(1 for x in p["ports"] if "AudioPort" in x["types"] and "OutputPort" in x["types"]))
         html = icon_html(p, L, tail)
         css = stylesheet(p, L, tail)
+        if tail == "toob-tuner":
+            css += TUNER_CSS % dict(r="." + css_root(tail), top=TOP + 2 * (ROW_H - 14) + 14 + 30)
         js = script(p, L)
         for name, content in (("icon-%s.html" % tail, html), ("stylesheet-%s.css" % tail, css), ("script-%s.js" % tail, js)):
             with open(os.path.join(MODGUI, name), "w", encoding="utf-8") as f:
