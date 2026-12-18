@@ -504,19 +504,21 @@ def custom_layout(tail, L):
         L["sw_xy"] = (PAD + 6, TOP)
         L["pg_xy"] = (PAD + 6 + 56 + 24, TOP)
         L["right_x"] = PAD + 6 - (RIGHT_W - 56) // 2
-    if tail == "toob-tuner" and plot:
+    if tail in ("toob-tuner", "toob-spectrum") and plot:     # the window above one row of controls
         knobs = [pc for pc in placed if pc["cell"] is not plot]
         ph = 2 * (ROW_H - 14)
-        width = PAD + (len(knobs) + 1) * CELL + 16 + RIGHT_W + PAD
+        extra = 1 if tail == "toob-tuner" else 0              # the tuner's DISPLAY selector
+        width = PAD + (len(knobs) + extra) * CELL + 16 + RIGHT_W + PAD
         plot["h"] = ph
         top_k = TOP + ph + 14
-        L["display_xy"] = (PAD + len(knobs) * CELL, top_k)
+        if extra:
+            L["display_xy"] = (PAD + len(knobs) * CELL, top_k)
         for i, pc in enumerate(knobs):
             pc["left"], pc["top"] = PAD + i * CELL, top_k
         for pc in placed:
             if pc["cell"] is plot:
                 pc["left"], pc["top"], pc["span"] = PAD - 8, TOP - 8, (width - 2 * PAD + 16) / CELL
-        L["right_x"] = PAD + (len(knobs) + 1) * CELL + 16
+        L["right_x"] = PAD + (len(knobs) + extra) * CELL + 16
         L["sw_xy"] = (L["right_x"] + (RIGHT_W - 56) // 2, top_k)
         L["pg_xy"] = (L["right_x"], top_k + 46)
         L["width"] = width
