@@ -36,11 +36,18 @@
             g.textAlign = 'right'; g.fillText (name, cx - W * 0.02, H * 0.93);
             g.textAlign = 'left';  g.fillText (s, cx + W * 0.02, H * 0.93);
         }
-        // needle: dark red, hard left when there is no note
+        // needle: green tapered pointer, hard left when there is no note
         var ang = have ? Math.max (-AMAX * 1.1, Math.min (AMAX * 1.1, offset * 2 * AMAX)) : -AMAX * 1.12;
         var n0 = pt (ang, 0.55), n1 = pt (ang, 1.03);
-        g.strokeStyle = '#8c0000';
-        g.lineWidth = 5;
-        g.lineCap = 'round';
-        g.beginPath (); g.moveTo (n0[0], n0[1]); g.lineTo (n1[0], n1[1]); g.stroke ();
+        var dx = n1[0] - n0[0], dy = n1[1] - n0[1], len = Math.sqrt (dx * dx + dy * dy);
+        var nx = -dy / len, ny = dx / len, w0 = 11, w1 = 2.5;
+        g.fillStyle = '#2ee35a';
+        g.beginPath ();
+        g.moveTo (n0[0] + nx * w0, n0[1] + ny * w0); g.lineTo (n1[0] + nx * w1, n1[1] + ny * w1);
+        g.lineTo (n1[0] - nx * w1, n1[1] - ny * w1); g.lineTo (n0[0] - nx * w0, n0[1] - ny * w0);
+        g.closePath ();
+        g.fill ();
+        g.strokeStyle = 'rgba(0,0,0,0.45)';
+        g.lineWidth = 2;
+        g.stroke ();
     }
