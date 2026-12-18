@@ -426,7 +426,7 @@
 
 .toob-ml .mod-pedal-input,
 .toob-ml .mod-pedal-output {
-    top: 240px;
+    top: 242px !important;
 }
 
 /* ---------------- dragging ---------------- */

@@ -183,9 +183,12 @@
 /* ---------------- audio jacks ---------------- */
 /* mod-ui positions the jack wrappers left and right of the pedal; this centres them */
 
-.toob-flanger-stereo .mod-pedal-input,
+.toob-flanger-stereo .mod-pedal-input {
+    top: 72px !important;
+}
+
 .toob-flanger-stereo .mod-pedal-output {
-    top: 78px;
+    top: 37px !important;
 }
 
 /* ---------------- dragging ---------------- */
