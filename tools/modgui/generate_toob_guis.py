@@ -504,6 +504,22 @@ def custom_layout(tail, L):
         L["sw_xy"] = (PAD + 6, TOP)
         L["pg_xy"] = (PAD + 6 + 56 + 24, TOP)
         L["right_x"] = PAD + 6 - (RIGHT_W - 56) // 2
+    if tail == "toob-tuner" and plot:
+        knobs = [pc for pc in placed if pc["cell"] is not plot]
+        ph = 2 * (ROW_H - 14)
+        width = PAD + len(knobs) * CELL + 16 + RIGHT_W + PAD
+        plot["h"] = ph
+        top_k = TOP + ph + 14
+        for i, pc in enumerate(knobs):
+            pc["left"], pc["top"] = PAD + i * CELL, top_k
+        for pc in placed:
+            if pc["cell"] is plot:
+                pc["left"], pc["top"], pc["span"] = PAD - 8, TOP - 8, (width - 2 * PAD + 16) / CELL
+        L["right_x"] = PAD + len(knobs) * CELL + 16
+        L["sw_xy"] = (L["right_x"] + (RIGHT_W - 56) // 2, top_k)
+        L["pg_xy"] = (L["right_x"], top_k + 46)
+        L["width"] = width
+        L["height"] = top_k + ROW_H + 22 + FOOTER
     if tail.startswith("toob-multi-echo"):
         by = {}
         for pc in placed:
@@ -657,7 +673,7 @@ def icon_html(p, L, tail):
     for pc in L["placed"]:
         c = pc["cell"]
         if c.get("kind") in ("response", "tuner"):
-            w, h = int(pc["span"] * CELL - 16), c.get("h", PLOT_H) if c["kind"] == "response" else ROW_H - 14
+            w, h = int(pc["span"] * CELL - 16), c.get("h", PLOT_H if c["kind"] == "response" else ROW_H - 14)
             html.append('        <div class="toob-plot-cell%s" style="left:%dpx; top:%dpx; width:%dpx; height:%dpx;">\n'
                         '            <canvas class="toob-plot" toob-role="%s" width="%d" height="%d"></canvas>\n        </div>\n\n'
                         % (" toob-plot-live" if c.get("draw") in LIVE_PLOTS else "", pc["left"] + 8, pc["top"] + 8, w, h, c["kind"], w * 2, h * 2))
@@ -1486,6 +1502,10 @@ def ttl_block(p, L, tail):
             lv2:symbol "%s" ;
             lv2:name "%s" ;
         ]''' % (it["idx"], it["sym"], (it["name"] or it["sym"]).replace('"', "'")) for it in L["items"])
+    monitored = ""
+    if L["outputs"]:
+        monitored = "        modgui:monitoredOutputs\n" + ",\n".join(
+            '        [\n            lv2:symbol "%s" ;\n        ]' % o for o in L["outputs"]) + " ;\n"
     label = p["label"] or p["title"]
     return ('''
 @@MARKER@@
@@ -1502,10 +1522,10 @@ def ttl_block(p, L, tail):
         modgui:brand "TooB" ;
         modgui:label "%(label)s" ;
         modgui:model "mod-pedal-%(tail)s" ;
-        modgui:port
+%(monitored)s        modgui:port
 %(ports)s ;
     ] .
-''' % dict(uri=p["uri"], tail=tail, label=label.replace('"', "'"), ports=ports)).replace("@@MARKER@@", MARKER)
+''' % dict(uri=p["uri"], tail=tail, label=label.replace('"', "'"), ports=ports, monitored=monitored)).replace("@@MARKER@@", MARKER)
 
 
 # ---------------------------------------------------------------------------

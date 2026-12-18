@@ -4,8 +4,8 @@
 
 .toob-tuner {
     position: relative;
-    width: 880px;
-    height: 196px;
+    width: 476px;
+    height: 406px;
     font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #e8e8e8;
     -webkit-user-select: none;
@@ -15,8 +15,8 @@
 .toob-tuner .toob-panel {
     position: absolute;
     left: 0; top: 0;
-    width: 880px;
-    height: 196px;
+    width: 476px;
+    height: 406px;
     background: #1c1c1c;
     border: 2px solid #5a5a5a;
     border-radius: 14px;
@@ -364,8 +364,8 @@
 
 .toob-tuner .toob-preset-group {
     position: absolute;
-    left: 728px;
-    top: 60px;
+    left: 328px;
+    top: 270px;
     width: 136px;
     text-align: center;
     z-index: 100;
@@ -516,11 +516,11 @@
 /* ---------------- audio jacks ---------------- */
 
 .toob-tuner .mod-pedal-input {
-    top: 72px !important;
+    top: 177px !important;
 }
 
 .toob-tuner .mod-pedal-output {
-    top: 72px !important;
+    top: 177px !important;
 }
 
 /* ---------------- dragging ---------------- */
