@@ -504,6 +504,28 @@ def custom_layout(tail, L):
         L["sw_xy"] = (PAD + 6, TOP)
         L["pg_xy"] = (PAD + 6 + 56 + 24, TOP)
         L["right_x"] = PAD + 6 - (RIGHT_W - 56) // 2
+    if tail.startswith("toob-multi-echo"):
+        by = {}
+        for pc in placed:
+            by[pc["cell"].get("sym")] = pc
+        n = 4 if tail.endswith("stereo") else 3
+        taps = [[by["%s%d" % (k, t)] for k in ("delay", "level", "feedback", "pan")[:n]] for t in (1, 2, 3, 4)]
+        fw, fh = n * CELL + 2 * SPAD, TITLE_H + ROW_H + SPAD
+        old = {f["title"]: f for f in L["frames"]}
+        L["frames"] = []
+        for t, row in enumerate(taps):
+            ftop = TOP + t * (fh + 8)
+            L["frames"].append(dict(left=PAD, top=ftop, w=fw, h=fh, title="Tap %d" % (t + 1)))
+            for i, pc in enumerate(row):
+                pc["left"], pc["top"] = PAD + SPAD + i * CELL, ftop + TITLE_H
+        cx = PAD + fw + 16 + 75
+        bottom = TOP + 4 * (fh + 8) - 8
+        by["direct"]["left"], by["direct"]["top"] = cx - 50, TOP + 106
+        by["master"]["left"], by["master"]["top"] = cx - 50, TOP + 106 + ROW_H
+        by["tails"]["left"], by["tails"]["top"] = cx - 50, bottom - 70
+        L["right_x"] = cx - RIGHT_W // 2
+        L["width"] = cx + 75 + PAD
+        L["height"] = bottom + 22 + FOOTER
     if tail == "toob-input-stage" and plot:
         by = {pc["cell"].get("sym"): pc for pc in placed if pc["cell"] is not plot}
         eq = [by[k] for k in ("locut", "bright", "brightf", "hicut")]

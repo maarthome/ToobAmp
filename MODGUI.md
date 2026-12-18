@@ -123,3 +123,4 @@ Looper LEDs.
 - Transport ports (`stop*`, `record*`, `play*`, `pause`, Looper One `control`) are big icon buttons (`.toob-btn`), not switches: Loopers, Player, Recorders.
 - `custom_layout()`: Digital Compressor and Graphic EQ have a strip with ON/OFF + PRESET, a full-width window (`WIDE_TOP`) and one row of knobs; Input Stage has the window top left, EQ frame below it, TRIM and GATE T under PRESET.
 - Draggable windows (`LIVE_PLOTS`, `plot_bind` in `plot_draw.js`): Compressor (orange = threshold, green = ratio; static hard-knee curve with the plugin's normalising makeup, without Trim/Volume/Dry-Wet) and Graphic EQ (a dot per band, peaking filters as in `GraphicEq.hpp`, not the Holters filter the plugin actually uses). Dragging calls `funcs.set_port_value`; not tested in a real mod-ui.
+- Multi-Tap Delay (mono and stereo): the four TAPs are stacked rows (3 / 4 knobs), ON/OFF, PRESET, DIRECT, MASTER and TAILS in a column on the right (`custom_layout`).

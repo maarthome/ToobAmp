@@ -4,8 +4,8 @@
 
 .toob-multi-echo-stereo {
     position: relative;
-    width: 1062px;
-    height: 574px;
+    width: 606px;
+    height: 668px;
     font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #e8e8e8;
     -webkit-user-select: none;
@@ -15,8 +15,8 @@
 .toob-multi-echo-stereo .toob-panel {
     position: absolute;
     left: 0; top: 0;
-    width: 1062px;
-    height: 574px;
+    width: 606px;
+    height: 668px;
     background: #1c1c1c;
     border: 2px solid #5a5a5a;
     border-radius: 14px;
@@ -364,7 +364,7 @@
 
 .toob-multi-echo-stereo .toob-preset-group {
     position: absolute;
-    left: 910px;
+    left: 451px;
     top: 60px;
     width: 136px;
     text-align: center;
@@ -511,11 +511,11 @@
 /* ---------------- audio jacks ---------------- */
 
 .toob-multi-echo-stereo .mod-pedal-input {
-    top: 226px !important;
+    top: 273px !important;
 }
 
 .toob-multi-echo-stereo .mod-pedal-output {
-    top: 226px !important;
+    top: 273px !important;
 }
 
 /* ---------------- dragging ---------------- */
