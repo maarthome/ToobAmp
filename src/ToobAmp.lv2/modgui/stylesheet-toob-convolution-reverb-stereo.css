@@ -4,7 +4,7 @@
 
 .toob-convolution-reverb-stereo {
     position: relative;
-    width: 680px;
+    width: 580px;
     height: 364px;
     font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #e8e8e8;
@@ -15,7 +15,7 @@
 .toob-convolution-reverb-stereo .toob-panel {
     position: absolute;
     left: 0; top: 0;
-    width: 680px;
+    width: 580px;
     height: 364px;
     background: #1c1c1c;
     border: 2px solid #5a5a5a;
@@ -126,6 +126,12 @@
     position: absolute;
 }
 
+.toob-convolution-reverb-stereo .toob-plot-live {
+    pointer-events: auto;
+    z-index: 30;
+    cursor: pointer;
+}
+
 .toob-convolution-reverb-stereo .toob-plot {
     display: block;
     width: 100%;
@@ -164,6 +170,32 @@
 .toob-convolution-reverb-stereo .toob-sw.on i {
     left: 24px;
     background: #35cc38;
+}
+
+/* transport buttons: big rounded squares with an icon, lit while active */
+.toob-convolution-reverb-stereo .toob-sw.toob-btn {
+    width: 64px;
+    height: 64px;
+    margin: 10px auto 0 auto;
+    border: 0;
+    border-radius: 14px;
+    background: #6a52a8;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.toob-convolution-reverb-stereo .toob-sw.toob-btn svg {
+    display: block;
+    fill: #fff;
+    pointer-events: none;
+}
+
+.toob-convolution-reverb-stereo .toob-sw.toob-btn:hover {
+    background: #7b62c2;
+}
+
+.toob-convolution-reverb-stereo .toob-sw.toob-btn.on {
+    background: #a78bfa;
+    box-shadow: 0 0 10px #a78bfa;
 }
 
 /* ---------------- select boxes (enumerated ports) ---------------- */
@@ -248,7 +280,7 @@
     position: absolute;
     left: 12px;
     top: 14px;
-    width: 516px;
+    width: 416px;
 }
 
 .toob-convolution-reverb-stereo .toob-file {
@@ -332,8 +364,8 @@
 
 .toob-convolution-reverb-stereo .toob-preset-group {
     position: absolute;
-    left: 528px;
-    top: 80px;
+    left: 428px;
+    top: 60px;
     width: 136px;
     text-align: center;
     z-index: 100;

@@ -4,8 +4,8 @@
 
 .toob-input-stage {
     position: relative;
-    width: 524px;
-    height: 462px;
+    width: 656px;
+    height: 384px;
     font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #e8e8e8;
     -webkit-user-select: none;
@@ -15,8 +15,8 @@
 .toob-input-stage .toob-panel {
     position: absolute;
     left: 0; top: 0;
-    width: 524px;
-    height: 462px;
+    width: 656px;
+    height: 384px;
     background: #1c1c1c;
     border: 2px solid #5a5a5a;
     border-radius: 14px;
@@ -126,6 +126,12 @@
     position: absolute;
 }
 
+.toob-input-stage .toob-plot-live {
+    pointer-events: auto;
+    z-index: 30;
+    cursor: pointer;
+}
+
 .toob-input-stage .toob-plot {
     display: block;
     width: 100%;
@@ -164,6 +170,32 @@
 .toob-input-stage .toob-sw.on i {
     left: 24px;
     background: #35cc38;
+}
+
+/* transport buttons: big rounded squares with an icon, lit while active */
+.toob-input-stage .toob-sw.toob-btn {
+    width: 64px;
+    height: 64px;
+    margin: 10px auto 0 auto;
+    border: 0;
+    border-radius: 14px;
+    background: #6a52a8;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.toob-input-stage .toob-sw.toob-btn svg {
+    display: block;
+    fill: #fff;
+    pointer-events: none;
+}
+
+.toob-input-stage .toob-sw.toob-btn:hover {
+    background: #7b62c2;
+}
+
+.toob-input-stage .toob-sw.toob-btn.on {
+    background: #a78bfa;
+    box-shadow: 0 0 10px #a78bfa;
 }
 
 /* ---------------- select boxes (enumerated ports) ---------------- */
@@ -332,8 +364,8 @@
 
 .toob-input-stage .toob-preset-group {
     position: absolute;
-    left: 344px;
-    top: 80px;
+    left: 476px;
+    top: 60px;
     width: 136px;
     text-align: center;
     z-index: 100;
@@ -479,11 +511,11 @@
 /* ---------------- audio jacks ---------------- */
 
 .toob-input-stage .mod-pedal-input {
-    top: 205px !important;
+    top: 166px !important;
 }
 
 .toob-input-stage .mod-pedal-output {
-    top: 205px !important;
+    top: 166px !important;
 }
 
 /* ---------------- dragging ---------------- */

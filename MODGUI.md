@@ -119,3 +119,7 @@ Looper LEDs.
 - Frequency windows grow in 10 dB steps so a curve never leaves the box.
 - Tone Stack window ported from LsNumerics (checked against the C++ to 0.0003 dB); Warmer shows the wave-shaper curve (triode table in `tools/modgui/data/tube_curve.json`).
 - Footer shows (Mono)/(Stereo) for plugins that come in two versions. Sockets are centred per side. Preset list opens downward.
+- PRESET sits 20 px higher (right under ON/OFF). The duplicate BYPASS switch is gone (ON/OFF is the bypass port); Tails stays.
+- Transport ports (`stop*`, `record*`, `play*`, `pause`, Looper One `control`) are big icon buttons (`.toob-btn`), not switches: Loopers, Player, Recorders.
+- `custom_layout()`: Digital Compressor and Graphic EQ have a strip with ON/OFF + PRESET, a full-width window (`WIDE_TOP`) and one row of knobs; Input Stage has the window top left, EQ frame below it, TRIM and GATE T under PRESET.
+- Draggable windows (`LIVE_PLOTS`, `plot_bind` in `plot_draw.js`): Compressor (orange = threshold, green = ratio; static hard-knee curve with the plugin's normalising makeup, without Trim/Volume/Dry-Wet) and Graphic EQ (a dot per band, peaking filters as in `GraphicEq.hpp`, not the Holters filter the plugin actually uses). Dragging calls `funcs.set_port_value`; not tested in a real mod-ui.

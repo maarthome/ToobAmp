@@ -108,6 +108,49 @@
         }
     }
 
+    // Dragging the handles of a window (plot_handles / plot_drag come from the window's own code)
+    function plot_bind (icon, funcs)
+    {
+        if (typeof plot_handles != 'function') return;
+        icon.find ('canvas[toob-role=response]').each (function () {
+            var canvas = this, drag = null;
+            function pos (e)
+            {
+                var r = canvas.getBoundingClientRect (), t = (e.touches && e.touches.length) ? e.touches[0] : e;
+                return { x: (t.clientX - r.left) * canvas.width / r.width, y: (t.clientY - r.top) * canvas.height / r.height };
+            }
+            function down (e)
+            {
+                var p = pos (e), best = null, bd = 20 * SC;
+                plot_handles (canvas, plot_values (icon)).forEach (function (h) {
+                    var d = Math.sqrt ((h.x - p.x) * (h.x - p.x) + (h.y - p.y) * (h.y - p.y));
+                    if (d < bd) { bd = d; best = h; }
+                });
+                if (!best) return;
+                drag = best;
+                e.preventDefault ();
+                e.stopPropagation ();
+            }
+            function move (e)
+            {
+                if (!drag) return;
+                var set = plot_drag (canvas, drag, pos (e), plot_values (icon));
+                for (var k in set) {
+                    if (funcs && funcs.set_port_value) funcs.set_port_value (k, set[k]);
+                    plot_store (icon, k, set[k]);
+                }
+                e.preventDefault ();
+            }
+            function up () { drag = null; }
+            canvas.addEventListener ('mousedown', down);
+            canvas.addEventListener ('touchstart', down);
+            document.addEventListener ('mousemove', move);
+            document.addEventListener ('touchmove', move);
+            document.addEventListener ('mouseup', up);
+            document.addEventListener ('touchend', up);
+        });
+    }
+
     function plot_redraw (icon)
     {
         icon.find ('canvas[toob-role=response]').each (function () {

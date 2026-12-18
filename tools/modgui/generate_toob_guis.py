@@ -135,6 +135,17 @@ def read_plugins():
     return plugins
 
 
+BUTTON_SYM = re.compile(r"^(stop|record|play|pause)\d*$|^control$")
+
+BUTTON_ICONS = {
+    "stop": '<rect x="22" y="22" width="20" height="20" rx="2"/>',
+    "record": '<circle cx="32" cy="32" r="12"/>',
+    "play": '<path d="M25 20 L46 32 L25 44 Z"/>',
+    "pause": '<rect x="22" y="20" width="7" height="24" rx="1.5"/><rect x="35" y="20" width="7" height="24" rx="1.5"/>',
+    "control": '<circle cx="32" cy="32" r="11" fill="none" stroke="#fff" stroke-width="5"/>',
+}
+
+
 def classify(p):
     """Split the ports into what the GUI shows."""
     items, outputs = [], []
@@ -147,8 +158,10 @@ def classify(p):
             continue
         if "notOnGUI" in port["props"]:
             continue
+        if port["sym"] == "bypass":      # the ON/OFF pill is the bypass
+            continue
         if "toggled" in port["props"]:
-            kind = "switch"
+            kind = "button" if BUTTON_SYM.match(port["sym"]) else "switch"
         elif "enumeration" in port["props"]:
             kind = "select"
         else:
@@ -247,7 +260,11 @@ PLOT_KINDS = {
     "toob-warmer": "shape",
     "toob-spectrum": "spectrum",
     "toob-tone-stack": "tonestack",
+    "toob-graphiceq": "geq",
+    "toob-digital-compressor": "compressor",
 }
+# plots whose handles can be dragged to set control ports
+LIVE_PLOTS = {"geq", "compressor"}
 TITLE_OVERRIDE = {   # (plugin file prefix, group symbol) -> title shown ("" hides it)
     ("ToobParametricEq", "lfGroup"): "Lo Shelf",
     ("ToobParametricEq", "hfGroup"): "Hi Shelf",
@@ -297,6 +314,10 @@ def layout(p):
         plot = dict(kind="tuner", draw="tuner", span=4, group=None)
     elif kind == "spectrum":
         plot = dict(kind="response", draw="spectrum", span=4, group=None, x_left=30, x_right=22050, y_top=0, y_bottom=-60)
+    elif kind == "geq":
+        plot = dict(kind="response", draw="geq", span=8, group=None, x_left=20, x_right=20000, y_top=15, y_bottom=-15)
+    elif kind == "compressor":
+        plot = dict(kind="response", draw="compressor", span=6, group=None, x_left=-60, x_right=0, y_top=0, y_bottom=-60)
     elif kind == "shape":
         plot = dict(kind="response", draw="shape", span=2, group=None, x_left=-1, x_right=1, y_top=1, y_bottom=-1)
     elif kind and p.get("plot"):
@@ -436,9 +457,77 @@ def layout(p):
             right_x = fr["left"] + fr["w"] - RIGHT_W
             width = PAD + content_w + PAD
     height = TOP + files_h + content_h + 22 + FOOTER
-    return dict(file_pos=file_pos, items=items, outputs=outputs, files=files, files_h=files_h, per_row=per_row, width=width,
-                height=height, right_x=right_x, slot_w=slot_w, placed=placed, frames=frames,
-                plot=plot, cols=max(s_["cols"] for s_ in sections), rows=max(s_["rows"] for s_ in sections))
+    L = dict(file_pos=file_pos, items=items, outputs=outputs, files=files, files_h=files_h, per_row=per_row, width=width,
+             height=height, right_x=right_x, slot_w=slot_w, placed=placed, frames=frames,
+             plot=plot, cols=max(s_["cols"] for s_ in sections), rows=max(s_["rows"] for s_ in sections))
+    custom_layout(tail, L)
+    return L
+
+
+STRIP = 52                         # the ON/OFF + PRESET strip above a wide window
+WIDE_TOP = {"toob-graphiceq": 230, "toob-digital-compressor": 230}
+
+
+def custom_layout(tail, L):
+    """Plugins with their own arrangement: a strip with ON/OFF and PRESET, the window full width, one row of knobs."""
+    placed, plot = L["placed"], L["plot"]
+    if tail in WIDE_TOP and plot:
+        knobs = [pc for pc in placed if pc["cell"] is not plot]
+        framed = tail == "toob-graphiceq"
+        pad = SPAD if framed else 0
+        inner = len(knobs) * CELL + (2 * pad + 8 + 2 * pad if framed else 0)
+        width = max(2 * PAD + inner, 700)
+        ph = WIDE_TOP[tail]
+        plot["h"] = ph
+        plot["span"] = (width - 2 * PAD) / CELL
+        plot["pxw"] = width - 2 * PAD
+        top_k = TOP + STRIP + ph + 14
+        x = PAD + (width - 2 * PAD - inner) // 2
+        L["frames"] = []
+        for i, pc in enumerate(knobs):
+            if framed and i == len(knobs) - 1:       # LEVEL gets its own box
+                x += 8
+                L["frames"].append(dict(left=x, top=top_k, w=CELL + 2 * pad, h=ROW_H + TITLE_H + 2 * pad, title="OUTPUT"))
+                x += pad
+            elif framed and i == 0:
+                L["frames"].append(dict(left=x, top=top_k, w=7 * CELL + 2 * pad, h=ROW_H + TITLE_H + 2 * pad, title="BANDS"))
+                x += pad
+            pc["left"], pc["top"] = x, top_k + (TITLE_H + pad if framed else 0)
+            x += CELL
+            if framed and i == len(knobs) - 2:
+                x += pad
+        for pc in placed:
+            if pc["cell"] is plot:
+                pc["left"], pc["top"], pc["span"] = PAD, TOP + STRIP, plot["span"]
+        L["width"] = width
+        L["height"] = top_k + ROW_H + (TITLE_H + 2 * pad if framed else 0) + 22 + FOOTER - 22 + 22
+        L["sw_xy"] = (PAD + 6, TOP)
+        L["pg_xy"] = (PAD + 6 + 56 + 24, TOP)
+        L["right_x"] = PAD + 6 - (RIGHT_W - 56) // 2
+    if tail == "toob-input-stage" and plot:
+        by = {pc["cell"].get("sym"): pc for pc in placed if pc["cell"] is not plot}
+        eq = [by[k] for k in ("locut", "bright", "brightf", "hicut")]
+        gate = [by["trim"], by["gate_t"]]
+        fw = 4 * CELL + 2 * SPAD
+        plot_h = 118
+        ftop = TOP + plot_h + 34
+        L["frames"] = [dict(left=PAD, top=ftop, w=fw, h=ROW_H + TITLE_H + 2 * SPAD, title="EQ")]
+        for i, pc in enumerate(eq):
+            pc["left"], pc["top"] = PAD + SPAD + i * CELL, ftop + TITLE_H + SPAD
+        gx = PAD + fw + 16
+        for i, pc in enumerate(gate):
+            pc["left"], pc["top"] = gx + i * CELL, TOP + 100
+        width = gx + 2 * CELL + PAD
+        L["right_x"] = gx + CELL - RIGHT_W // 2
+        plot["pxw"] = L["right_x"] - PAD - 16
+        plot["span"] = plot["pxw"] / CELL
+        plot["h"] = plot_h
+        for pc in placed:
+            if pc["cell"] is plot:
+                pc["left"], pc["top"], pc["span"] = PAD, TOP, plot["span"]
+        L["width"] = width
+        L["height"] = ftop + ROW_H + TITLE_H + 2 * SPAD + 22 + FOOTER - 22 + 22
+        L["pg_xy"] = (L["right_x"], 60)
 
 
 # ---------------------------------------------------------------------------
@@ -476,6 +565,14 @@ def cell_html(it, left, top):
         </div>
 
 ''' % (sym, KNOB_SVG, sym)
+    if it["kind"] == "button":
+        icon = BUTTON_ICONS[re.sub(r"\d+$", "", sym)]
+        return head.replace('<span class="toob-label">%s</span>' % label, '<span class="toob-label">&nbsp;</span>') + '''            <div class="toob-sw toob-btn" mod-role="input-control-port" mod-port-symbol="%s" mod-widget="switch">
+                <svg viewBox="0 0 64 64" width="64" height="64">%s</svg>
+            </div>
+        </div>
+
+''' % (sym, icon)
     if it["kind"] == "switch":
         return head + '''            <div class="toob-sw" mod-role="input-control-port" mod-port-symbol="%s" mod-widget="switch">
                 <i></i>
@@ -538,13 +635,16 @@ def icon_html(p, L, tail):
     for pc in L["placed"]:
         c = pc["cell"]
         if c.get("kind") in ("response", "tuner"):
-            w, h = int(pc["span"] * CELL - 16), PLOT_H if c["kind"] == "response" else ROW_H - 14
-            html.append('        <div class="toob-plot-cell" style="left:%dpx; top:%dpx; width:%dpx; height:%dpx;">\n'
+            w, h = int(pc["span"] * CELL - 16), c.get("h", PLOT_H) if c["kind"] == "response" else ROW_H - 14
+            html.append('        <div class="toob-plot-cell%s" style="left:%dpx; top:%dpx; width:%dpx; height:%dpx;">\n'
                         '            <canvas class="toob-plot" toob-role="%s" width="%d" height="%d"></canvas>\n        </div>\n\n'
-                        % (pc["left"] + 8, pc["top"] + 8, w, h, c["kind"], w * 2, h * 2))
+                        % (" toob-plot-live" if c.get("draw") in LIVE_PLOTS else "", pc["left"] + 8, pc["top"] + 8, w, h, c["kind"], w * 2, h * 2))
         else:
             html.append(cell_html(c, pc["left"], pc["top"]))
     sx = L["right_x"] + (RIGHT_W - 56) // 2
+    sy = TOP
+    if L.get("sw_xy"):
+        sx, sy = L["sw_xy"]
     html.append('''        <!-- on / off: mod-ui's own bypass control. Its light gets the class "on" while
              the plugin is active and "off" while it is bypassed. -->
         <div class="toob-switch" style="left:%dpx; top:%dpx;">
@@ -591,7 +691,7 @@ def icon_html(p, L, tail):
         {{/effect.ports.audio.output}}
     </div>
 </div>
-''' % (sx, TOP, '            <div class="toob-logo"></div>\n' if L["logo"] else
+''' % (sx, sy, '            <div class="toob-logo"></div>\n' if L["logo"] else
        '            <div class="toob-mark"></div>\n            <span class="toob-title">%s</span>\n' % esc(L["title"]),
        ('            <span class="toob-variant">(%s)</span>\n' % L["variant"]) if (L["logo"] and L.get("variant")) else ""))
     return "".join(html)
@@ -677,7 +777,7 @@ def stylesheet(p, L, tail):
         file_css = "/* each file box sits inside its frame */\n%s .toob-files { width: 0; }\n" % r + file_css
     jack_in = H // 2 - 26 - 35 * (L.get("nin", 1) - 1)
     jack_out = H // 2 - 26 - 35 * (L.get("nout", 1) - 1)
-    pg_left = L["right_x"]
+    pg_left, pg_top = L.get("pg_xy") or (L["right_x"], 60)
     css = '''/* %(title)s - MOD GUI (generated by tools/modgui/generate_toob_guis.py)
  * Same look as the TooB ML Amplifier and TooB BF-2 Stereo Flanger GUIs.
  */
@@ -806,6 +906,12 @@ def stylesheet(p, L, tail):
     position: absolute;
 }
 
+%(r)s .toob-plot-live {
+    pointer-events: auto;
+    z-index: 30;
+    cursor: pointer;
+}
+
 %(r)s .toob-plot {
     display: block;
     width: 100%%;
@@ -844,6 +950,32 @@ def stylesheet(p, L, tail):
 %(r)s .toob-sw.on i {
     left: 24px;
     background: #35cc38;
+}
+
+/* transport buttons: big rounded squares with an icon, lit while active */
+%(r)s .toob-sw.toob-btn {
+    width: 64px;
+    height: 64px;
+    margin: 10px auto 0 auto;
+    border: 0;
+    border-radius: 14px;
+    background: #6a52a8;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+%(r)s .toob-sw.toob-btn svg {
+    display: block;
+    fill: #fff;
+    pointer-events: none;
+}
+
+%(r)s .toob-sw.toob-btn:hover {
+    background: #7b62c2;
+}
+
+%(r)s .toob-sw.toob-btn.on {
+    background: #a78bfa;
+    box-shadow: 0 0 10px #a78bfa;
 }
 
 /* ---------------- select boxes (enumerated ports) ---------------- */
@@ -1013,7 +1145,7 @@ def stylesheet(p, L, tail):
 %(r)s .toob-preset-group {
     position: absolute;
     left: %(pg_left)dpx;
-    top: 80px;
+    top: %(pg_top)dpx;
     width: %(RIGHT_W)dpx;
     text-align: center;
     z-index: 100;
@@ -1213,7 +1345,7 @@ def stylesheet(p, L, tail):
     border-radius: 4px !important;
 }
 ''' % dict(title=p["title"], r=r, W=W, H=H, ARROW=ARROW, FLOPPY=FLOPPY, PAD=PAD, TOP=TOP, grid_w=L["cols"] * CELL + 16,
-           slot_w=L["slot_w"], RIGHT_W=RIGHT_W, pg_left=pg_left, logo_css=logo_css, credit_left=credit_left, jack_in=jack_in, jack_out=jack_out, file_css=file_css)
+           slot_w=L["slot_w"], RIGHT_W=RIGHT_W, pg_left=pg_left, pg_top=pg_top, logo_css=logo_css, credit_left=credit_left, jack_in=jack_in, jack_out=jack_out, file_css=file_css)
     return css
 
 
@@ -1262,7 +1394,8 @@ def script(p, L):
             parts.append(rd("plot_eq.js"))
         parts.append(rd({"peq": "kind_peq.js", "3band": "kind_3band.js", "tone": "kind_tone.js",
                          "lfo": "kind_tremolo.js", "tuner": "kind_tuner.js", "cab": "kind_cab.js",
-                         "shape": "kind_shape.js", "spectrum": "kind_spectrum.js", "tonestack": "kind_tonestack.js"}[plot["draw"]]).replace("@@TUBE@@", open(os.path.join(HERE, "data", "tube_curve.json")).read().strip() if plot["draw"] == "shape" else ""))
+                         "shape": "kind_shape.js", "spectrum": "kind_spectrum.js", "tonestack": "kind_tonestack.js",
+                         "geq": "kind_geq.js", "compressor": "kind_compressor.js"}[plot["draw"]]).replace("@@TUBE@@", open(os.path.join(HERE, "data", "tube_curve.json")).read().strip() if plot["draw"] == "shape" else ""))
         parts.append("\n")
     if L["files"]:
         browser = slice_between(ml, "    // Folder browsing over MOD's flat file list", "    // Presets. mod-ui puts")
@@ -1296,6 +1429,8 @@ def script(p, L):
     if L["files"]:
         parts.append("        try { label_files (event.icon); setup_browser (event.icon); } catch (e) { }\n")
     parts.append("        try { setup_value_fields (event.icon); } catch (e) { }\n")
+    if L.get("plot") and L["plot"].get("draw") in LIVE_PLOTS:
+        parts.append("        try { plot_bind (event.icon, funcs); } catch (e) { }\n")
     if L.get("plot"):
         parts.append("        try { plot_redraw (event.icon); } catch (e) { }\n")
     parts.append("        if (event.ports) {\n            for (var i = 0; i < event.ports.length; i++) {\n"
