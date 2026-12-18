@@ -1422,7 +1422,7 @@ def script(p, L):
     fl = open(os.path.join(MODGUI, "script-toob-flanger-stereo.js"), encoding="utf-8").read()
     value_fields = slice_between(fl, "    // Editing a value in its box", "    // Presets. mod-ui puts")
     presets = slice_between(fl, "    // Presets. mod-ui puts", "    if (event.type == 'start')")
-    outs = ", ".join("'%s'" % o for o in L["outputs"] + ["lfo"])
+    outs = ", ".join("'%s'" % o for o in L["outputs"] + ["lfo"] + (["http://two-play.com/plugins/toob#spectrumValues"] if tail_of(p) == "toob-spectrum" else []))
     presets = re.sub(r"var OUTPUT_PORTS = \[[^\]]*\];", "var OUTPUT_PORTS = [%s];" % outs, presets, count=1)
     parts = ["function (event, funcs)\n{\n", value_fields, presets]
     plot = L.get("plot")
@@ -1491,6 +1491,8 @@ def script(p, L):
         parts.append("        try { plot_bind (event.icon, funcs); } catch (e) { }\n")
     if L.get("plot") and L["plot"].get("draw") == "tuner":
         parts.append("        try { tuner_setup (event.icon); } catch (e) { }\n")
+    if L.get("plot") and L["plot"].get("draw") == "spectrum":
+        parts.append("        try { spectrum_start (event.icon, funcs); } catch (e) { }\n")
     if L.get("plot"):
         parts.append("        try { plot_redraw (event.icon); } catch (e) { }\n")
     parts.append("        if (event.ports) {\n            for (var i = 0; i < event.ports.length; i++) {\n"
@@ -1498,6 +1500,8 @@ def script(p, L):
                  + ("                plot_store (event.icon, event.ports[i].symbol, event.ports[i].value);\n" if L.get("plot") else "")
                  + "            }\n        }\n")
     parts.append("    } else if (event.type == 'change') {\n")
+    if L.get("plot") and L["plot"].get("draw") == "spectrum":
+        parts.append("        if (event.uri == SPECTRUM_VALUES) { try { spectrum_values (event.icon, event.value); } catch (e) { } return; }\n")
     parts.append("        track_change (event.icon, event.uri || event.symbol, event.value);\n")
     if L.get("plot"):
         parts.append("        plot_store (event.icon, event.symbol, event.value);\n")
