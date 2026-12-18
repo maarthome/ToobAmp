@@ -456,21 +456,30 @@ function (event, funcs)
         box.data ('toob-ready', true);
         preset_state (icon);
 
-        // A hand on a control counts as an edit even when mod-ui reports nothing back.
-        var armed = false;
+        // mod-ui does not always report a change made by hand, so the visible values are
+        // compared from the press to the release; the symbol shows only if one differs.
+        var before = null;
         var CONTROLS = '[mod-role=input-control-port], [mod-role=input-control-value], [mod-role=input-parameter-value], [mod-role=enumeration-option], .toob-sw, .toob-knob, .toob-plot-live';
+        function snapshot ()
+        {
+            var parts = [];
+            icon.find ('[mod-role=input-control-value], [mod-role=input-parameter-value], .mod-enumerated-selected').each (function () { parts.push ($(this).text ()); });
+            icon.find ('[mod-role=input-control-port]').each (function () { parts.push ($(this).attr ('class') + $(this).attr ('mod-port-value')); });
+            return parts.join ('|');
+        }
         icon.on ('mousedown touchstart', CONTROLS, function (e) {
-            armed = $(e.target).closest ('[mod-role=presets], [mod-role=bypass]').length == 0;
+            before = $(e.target).closest ('[mod-role=presets], [mod-role=bypass]').length == 0 ? snapshot () : null;
         });
         $(document).on ('mouseup touchend', function () {
-            if (!armed) { return; }
-            armed = false;
+            if (before === null) { return; }
+            var was = before;
+            before = null;
             setTimeout (function () {
                 var st = preset_state (icon);
-                if (st.dirty || new Date ().getTime () < st.settle) { return; }
+                if (st.dirty || new Date ().getTime () < st.settle || snapshot () === was) { return; }
                 st.dirty = true;
                 show_preset (icon);
-            }, 0);
+            }, 80);
         });
 
         function close_list () { list.removeClass ('toob-open'); }
