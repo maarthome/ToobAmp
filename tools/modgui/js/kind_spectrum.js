@@ -15,7 +15,9 @@
     {
         if (icon.data ('toobSpectrumOn')) return;
         icon.data ('toobSpectrumOn', true);
+        icon.find ('canvas[toob-role=response]').each (function () { this.toobSince = new Date ().getTime (); });
         if (funcs && funcs.patch_set) funcs.patch_set (SPECTRUM_ENABLE, 'b', true);
+        setTimeout (function () { plot_redraw (icon); }, 3000);
     }
 
     function plot_custom (canvas, v)
@@ -74,6 +76,14 @@
                 if (k == 0) g.moveTo (kx, py (t[k])); else g.lineTo (kx, py (t[k]));
             }
             g.stroke ();
+        }
+        else if (canvas.toobSince) {
+            // nothing has arrived: say so, so a missing plugin update is easy to spot
+            var late = new Date ().getTime () - canvas.toobSince > 2500;
+            plot_font (g, 11, '#7d7d7d');
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText (late ? 'No data from the plugin. Is it rebuilt, and is audio playing?' : 'Waiting for the plugin...', PW / 2, PH / 2);
         }
         g.strokeStyle = '#2a2a2a';
         g.lineWidth = 1;
