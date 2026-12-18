@@ -1241,16 +1241,16 @@ def stylesheet(p, L, tail):
     color: #35cc38;
 }
 
-/* save symbol, inside the preset box on the left; always there, lit while something is changed */
+/* save symbol, inside the preset box on the left; shown only while something is changed */
 %(r)s .toob-preset-save {
-    display: block;
+    display: none;
     position: absolute;
     left: 5px;
     top: 5px;
     width: 14px;
     height: 14px;
     background: %(FLOPPY)s;
-    opacity: .5;
+    opacity: .8;
     cursor: pointer;
     z-index: 2;
 }
@@ -1261,9 +1261,7 @@ def stylesheet(p, L, tail):
 }
 
 %(r)s .toob-preset-save.toob-visible {
-    opacity: 1;
-    box-shadow: 0 0 0 1px #35cc38;
-    border-radius: 2px;
+    display: block;
 }
 
 %(r)s .toob-preset-save:hover {

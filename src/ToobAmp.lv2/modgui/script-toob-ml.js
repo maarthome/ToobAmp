@@ -456,6 +456,23 @@ function (event, funcs)
         box.data ('toob-ready', true);
         preset_state (icon);
 
+        // A hand on a control counts as an edit even when mod-ui reports nothing back.
+        var armed = false;
+        var CONTROLS = '[mod-role=input-control-port], [mod-role=input-control-value], [mod-role=input-parameter-value], [mod-role=enumeration-option], .toob-sw, .toob-knob, .toob-plot-live';
+        icon.on ('mousedown touchstart', CONTROLS, function (e) {
+            armed = $(e.target).closest ('[mod-role=presets], [mod-role=bypass]').length == 0;
+        });
+        $(document).on ('mouseup touchend', function () {
+            if (!armed) { return; }
+            armed = false;
+            setTimeout (function () {
+                var st = preset_state (icon);
+                if (st.dirty || new Date ().getTime () < st.settle) { return; }
+                st.dirty = true;
+                show_preset (icon);
+            }, 0);
+        });
+
         function close_list () { list.removeClass ('toob-open'); }
 
         box.find ('[toob-role=preset-save]').on ('click', function (e) {
