@@ -16,7 +16,9 @@
         if (icon.data ('toobSpectrumOn')) return;
         icon.data ('toobSpectrumOn', true);
         icon.find ('canvas[toob-role=response]').each (function () { this.toobSince = new Date ().getTime (); });
-        if (funcs && funcs.patch_set) funcs.patch_set (SPECTRUM_ENABLE, 'b', true);
+        var can = !!(funcs && funcs.patch_set);
+        icon.find ('canvas[toob-role=response]').each (function () { this.toobSent = can; });
+        if (can) funcs.patch_set (SPECTRUM_ENABLE, 'b', true);
         setTimeout (function () { plot_redraw (icon); }, 3000);
     }
 
@@ -82,7 +84,7 @@
             plot_font (g, 11, '#7d7d7d');
             g.textAlign = 'center';
             g.textBaseline = 'middle';
-            g.fillText ('No data from the plugin. Is it rebuilt, and is audio playing?', PW / 2, PH / 2);
+            g.fillText ('No data from the plugin (switch sent: ' + (canvas.toobSent ? 'yes' : 'no, mod-ui cannot') + ')', PW / 2, PH / 2);
         }
         g.strokeStyle = '#2a2a2a';
         g.lineWidth = 1;
