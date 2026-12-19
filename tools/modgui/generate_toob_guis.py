@@ -63,6 +63,17 @@ RIGHT_W = 136          # the preset box
 FOOTER = 48
 
 
+def write_text(path, text):
+    """Keeps the file's own line endings: rewriting a CRLF file as LF diffs it whole against upstream."""
+    try:
+        with open(path, "rb") as f:
+            eol = "\r\n" if b"\r\n" in f.read(65536) else "\n"
+    except OSError:
+        eol = "\n"
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("\r\n", "\n").replace("\n", eol))
+
+
 # ---------------------------------------------------------------------------
 # reading the plugin descriptions
 # ---------------------------------------------------------------------------
@@ -1710,8 +1721,7 @@ def main():
             css += TUNER_CSS % dict(r="." + css_root(tail), top=TOP + 2 * (ROW_H - 14) + 14 + 30)
         js = script(p, L)
         for name, content in (("icon-%s.html" % tail, html), ("stylesheet-%s.css" % tail, css), ("script-%s.js" % tail, js)):
-            with open(os.path.join(MODGUI, name), "w", encoding="utf-8") as f:
-                f.write(content)
+            write_text(os.path.join(MODGUI, name), content)
         if L["logo"]:
             src = os.path.join(RES, L["logo"]["file"])
             dst = os.path.join(MODGUI, "img", L["logo"]["file"])
@@ -1725,8 +1735,7 @@ def main():
                 open(ml_logo, "wb").write(open(os.path.join(RES, "ToobMLLogo.svg"), "rb").read())
         text = open(p["path"], encoding="utf-8").read().split(MARKER)[0].rstrip("\n")
         if "modgui:gui" not in text:
-            with open(p["path"], "w", encoding="utf-8") as f:
-                f.write(text + "\n" + ttl_block(p, L, tail))
+            write_text(p["path"], text + "\n" + ttl_block(p, L, tail))
         jobs.append(dict(p=p, L=L, tail=tail, html=html, css=css, js=js))
         print("%-34s %2d controls  %dx%d  %s" % (tail, len(L["items"]), L["width"], L["height"], "logo" if L["logo"] else "NO LOGO"))
     if not os.environ.get("SKIP_IMAGES"):
