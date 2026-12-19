@@ -9,3 +9,8 @@
 /tmp.txt
 *.backup
 prof.out
+/build-a72
+/build-generic
+/stage-a76
+/stage-a72
+/stage-generic
