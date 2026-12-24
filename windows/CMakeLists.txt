@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 project(ToobAmpWin VERSION 1.4.87 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -27,6 +28,10 @@ find_package(Boost REQUIRED COMPONENTS iostreams)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FLACPP REQUIRED IMPORTED_TARGET flac++ flac ogg)
 pkg_check_modules(LV2 REQUIRED IMPORTED_TARGET lv2)
+
+# Submodule calls source_group() with an old signature that CMake 4 rejects; it only affects IDE grouping.
+function(source_group)
+endfunction()
 
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 set(LIBSAMPLERATE_EXAMPLES OFF CACHE BOOL "" FORCE)
