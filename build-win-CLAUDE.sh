@@ -31,7 +31,7 @@ pacman -S --needed --noconfirm \
     mingw-w64-ucrt-x86_64-libogg mingw-w64-ucrt-x86_64-lv2 git
 
 step "2/4  Fetching submodules"
-git submodule update --init --recursive
+git submodule update --init --recursive --force
 
 step "3/4  Configuring"
 cmake -S windows -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release
