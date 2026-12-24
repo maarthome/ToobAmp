@@ -54,6 +54,15 @@ progress() {
 cmake --build "$BUILD" -j "$JOBS" 2>&1 | progress
 test -f "$BUILD/ToobAmp.lv2/ToobAmp.dll"
 
+step "Checking the DLL has no extra dependencies"
+extra=$(objdump -p "$BUILD/ToobAmp.lv2/ToobAmp.dll" | awk '/DLL Name/{print $3}' | grep -viE '^(kernel32|api-ms-win-.*|msvcrt|ucrtbase|user32|advapi32|shell32|ole32|ws2_32|bcrypt)\.dll$' || true)
+if [ -n "$extra" ]; then
+    echo "WARNING: ToobAmp.dll still needs these DLLs, MOD Desktop will fail to load it:" >&2
+    echo "$extra" >&2
+else
+    echo "OK: only Windows system DLLs are needed."
+fi
+
 echo
 echo "Done: $PWD/$BUILD/ToobAmp.lv2"
 

@@ -24,9 +24,10 @@ add_compile_definitions(
     NAM_SAMPLE_FLOAT=1 NAM_ENABLE_A2_FAST DISABLE_DENORMALS
 )
 
+set(Boost_USE_STATIC_LIBS ON)
 find_package(Boost REQUIRED COMPONENTS iostreams)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(FLACPP REQUIRED IMPORTED_TARGET flac++ flac ogg)
+pkg_check_modules(FLACPP REQUIRED flac++ flac ogg)
 pkg_check_modules(LV2 REQUIRED IMPORTED_TARGET lv2)
 
 # Submodule calls source_group() with an old signature that CMake 4 rejects; it only affects IDE grouping.
@@ -75,9 +76,11 @@ target_compile_options(ToobAmp PRIVATE -Wno-attributes -fpermissive)
 target_link_libraries(ToobAmp PRIVATE
     RTNeural math_approx samplerate
     Boost::iostreams
-    PkgConfig::FLACPP
     PkgConfig::LV2
+    -Wl,-Bstatic -lFLAC++ -lFLAC -logg -lz -Wl,-Bdynamic
 )
+target_include_directories(ToobAmp SYSTEM PRIVATE ${FLACPP_INCLUDE_DIRS})
+target_link_directories(ToobAmp PRIVATE ${FLACPP_LIBRARY_DIRS})
 target_link_options(ToobAmp PRIVATE -static -static-libgcc -static-libstdc++)
 
 # Bundle: ToobAmp.lv2 with ttl, modgui, models, resources and the DLL.
