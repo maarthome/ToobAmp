@@ -23,7 +23,8 @@ fi
 
 step() { echo; echo "=== $* ==="; }
 
-step "1/4  Installing build tools and libraries (pacman)"
+step "1/4  Updating MSYS2 and installing build tools and libraries (pacman)"
+pacman -Syu --noconfirm
 pacman -S --needed --noconfirm \
     mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja \
     mingw-w64-x86_64-pkgconf mingw-w64-x86_64-boost mingw-w64-x86_64-flac \
