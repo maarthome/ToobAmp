@@ -77,7 +77,7 @@ target_link_libraries(ToobAmp PRIVATE
     RTNeural math_approx samplerate
     Boost::iostreams
     PkgConfig::LV2
-    -Wl,-Bstatic -lFLAC++ -lFLAC -logg -lz -Wl,-Bdynamic
+    -Wl,-Bstatic -lFLAC++ -lFLAC -logg -lz
 )
 target_include_directories(ToobAmp SYSTEM PRIVATE ${FLACPP_INCLUDE_DIRS})
 target_link_directories(ToobAmp PRIVATE ${FLACPP_LIBRARY_DIRS})
