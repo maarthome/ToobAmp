@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ToobAmp for Windows (MOD Desktop) from an MSYS2 MINGW64 shell.
+# Build ToobAmp for Windows (MOD Desktop) from an MSYS2 UCRT64 shell.
 #
 #   ./build-win-CLAUDE.sh            install packages (first run), build, make the bundle
 #   ./build-win-CLAUDE.sh --install  also copy the bundle to MOD Desktop's plugin folder
@@ -16,8 +16,8 @@ JOBS="${JOBS:-$(nproc)}"
 BUILD=build-win
 MOD_PLUGINS="/c/Program Files/MOD Desktop/plugins"
 
-if [ "${MSYSTEM:-}" != "MINGW64" ]; then
-    echo "Run this from the 'MSYS2 MINGW64' shell (not MSYS or UCRT64)." >&2
+if [ "${MSYSTEM:-}" != "UCRT64" ]; then
+    echo "Run this from the 'MSYS2 UCRT64' shell (not MSYS or MINGW64)." >&2
     exit 1
 fi
 
@@ -26,9 +26,9 @@ step() { echo; echo "=== $* ==="; }
 step "1/4  Updating MSYS2 and installing build tools and libraries (pacman)"
 pacman -Syu --noconfirm
 pacman -S --needed --noconfirm \
-    mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja \
-    mingw-w64-x86_64-pkgconf mingw-w64-x86_64-boost mingw-w64-x86_64-flac \
-    mingw-w64-x86_64-libogg mingw-w64-x86_64-lv2 git
+    mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
+    mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-flac \
+    mingw-w64-ucrt-x86_64-libogg mingw-w64-ucrt-x86_64-lv2 git
 
 step "2/4  Fetching submodules"
 git submodule update --init --recursive
