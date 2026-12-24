@@ -63,12 +63,11 @@ FilterCoefficients2 InputStage::HIPASS_PROTOTYPE = FilterCoefficients2(
     0, 0, 0.982613364180136,
     1.102510328053848, 1.097734328563927, 1);
 
-#include <time.h>
+#include <chrono>
 uint64_t timeMs()
 {
-    struct timespec ts;
-    timespec_get(&ts, TIME_UTC);
-    return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+    return (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
 }
 
 InputStage::InputStage(double _rate,
@@ -340,7 +339,7 @@ void InputStage::WriteUiState()
     lv2_atom_forge_vector_head(&forge, &vectorFrame, sizeof(float), uris.atom__float);
 
     lv2_atom_forge_float(&forge, this->peakValue);
-    lv2_atom_forge_float(&forge, (float)(uint)(this->noiseGate.GetState()));
+    lv2_atom_forge_float(&forge, (float)(unsigned)(this->noiseGate.GetState()));
 
     lv2_atom_forge_pop(&forge, &vectorFrame);
 

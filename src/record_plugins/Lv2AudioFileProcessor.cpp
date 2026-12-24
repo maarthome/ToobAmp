@@ -355,7 +355,11 @@ static std::string execForOutput(const char *cmd)
     }
     int rc = pclose(pipe);
 
+    #ifdef _WIN32
+    bool success = rc == EXIT_SUCCESS;
+#else
     bool success = WIFEXITED(rc) && WEXITSTATUS(rc) == EXIT_SUCCESS;
+#endif
 
     if (!success)
     {
@@ -742,7 +746,7 @@ void Lv2AudioFileProcessor::bgStartRecording(const char *filename, OutputFormat 
     this->bgOutputFormat = outputFormat;
 
     bgTemporaryFile = std::make_unique<pipedal::TemporaryFile>(bgRecordingFilePath.parent_path(), ".$$$");
-    FILE *file = fopen(bgTemporaryFile->Path().c_str(), "wb");
+    FILE *file = fopen(bgTemporaryFile->Path().string().c_str(), "wb");
     if (!file)
     {
         throw std::runtime_error("Failed to open temporary file for recording.");
@@ -843,7 +847,7 @@ void Lv2AudioFileProcessor::bgStopRecording()
     }
     bgCloseTempFile();
 
-    RecordingStoppedMessage cmd(this->bgRecordingFilePath.c_str());
+    RecordingStoppedMessage cmd(this->bgRecordingFilePath.string().c_str());
     this->fromBackgroundQueue.write_packet(sizeof(cmd), (uint8_t *)&cmd);
 }
 
@@ -1164,7 +1168,7 @@ static void PreCacheFile(const std::filesystem::path &path)
         std::vector<uint8_t> buffer;
         buffer.resize(64 * 1024);
 
-        FILE *f = fopen(path.c_str(), "r");
+        FILE *f = fopen(path.string().c_str(), "r");
         if (!f)
         {
             return;

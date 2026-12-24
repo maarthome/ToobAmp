@@ -183,7 +183,7 @@ bool FlacReader::IsFlacFile(const std::filesystem::path &path)
     {
         AudioData result;
         FlacDecoder decoder{result};
-        FLAC__StreamDecoderInitStatus rc = decoder.init(path);
+        FLAC__StreamDecoderInitStatus rc = decoder.init(path.string());
         if (rc != FLAC__STREAM_DECODER_INIT_STATUS_OK)
         {
             if (rc == FLAC__STREAM_DECODER_INIT_STATUS_ERROR_OPENING_FILE)

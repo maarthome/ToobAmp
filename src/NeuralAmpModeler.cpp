@@ -384,7 +384,7 @@ bool NeuralAmpModeler::LoadModel(const std::string &modelFileName,float modelWei
 
         if (!this->mNAM && !mNAMPath.empty())
         {
-            std::string fileNameOnly = std::filesystem::path(modelFileName).filename().replace_extension();
+            std::string fileNameOnly = std::filesystem::path(modelFileName).filename().replace_extension().string();
 
             LogError("%s\n", SS("can't load model " << fileNameOnly).c_str());
         }
@@ -397,7 +397,7 @@ bool NeuralAmpModeler::LoadModel(const std::string &modelFileName,float modelWei
     }
     catch (const std::exception &e)
     {
-        std::string fileNameOnly = std::filesystem::path(modelFileName).filename().replace_extension();
+        std::string fileNameOnly = std::filesystem::path(modelFileName).filename().replace_extension().string();
         LogError("%s\n", SS("can't load model " << fileNameOnly).c_str());
         mNAM = nullptr;
         return false;
@@ -552,7 +552,7 @@ LV2_Worker_Status NeuralAmpModeler::OnWork(
                 modelLoadSemaphore.acquire(); // limit the number of concurrent threads of execution.
                 try
                 {
-                    dspResult = GetNAM(filename,pLoadMessage->ModelWeight());
+                    dspResult = GetNAM(filename.string(),pLoadMessage->ModelWeight());
                 }
                 catch (...)
                 {
@@ -560,7 +560,7 @@ LV2_Worker_Status NeuralAmpModeler::OnWork(
                     throw;
                 }
                 modelLoadSemaphore.release();
-                dspFilename = filename;
+                dspFilename = filename.string();
                 if (!dspResult)
                 {
                     LogError("%s\n", SS("Can't load model " << filename.filename().replace_extension() << ".").c_str());

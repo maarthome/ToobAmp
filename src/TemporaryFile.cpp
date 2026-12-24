@@ -39,7 +39,7 @@ TemporaryFile::TemporaryFile(const std::filesystem::path&directory, const std::s
             random_string[i] = alphanum[rand() % (sizeof(alphanum) - 1)];
         }
         
-        filename = directory / ("temp_" + random_string + extension);
+        filename = (directory / ("temp_" + random_string + extension)).string();
     } while (fs::exists(filename));
 
     // Create the file

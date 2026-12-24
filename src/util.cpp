@@ -30,8 +30,14 @@
 #include <mutex>
 #include <fstream>
 #include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#include <sys/stat.h>
+#include <cstring>
+#else
 #include <sys/resource.h>
 #include <unistd.h>
+#endif
 #include <algorithm>
 
 using namespace toob;
@@ -44,6 +50,26 @@ using namespace toob;
 #include <sys/time.h>
 #include <sys/resource.h>
 #endif
+#ifdef _WIN32
+void toob::SetThreadName(const std::string &name)
+{
+}
+
+int toob::SetThreadNice(int niceness)
+{
+    return 0;
+}
+
+int toob::SetRtThreadPriority(int schedPriority)
+{
+    return 0;
+}
+
+int toob::SetRegularThreadPriority(int threadPriority, int nice /*= 0*/)
+{
+    return 0;
+}
+#else
 void toob::SetThreadName(const std::string &name)
 {
     std::string threadName = "crvb_" + name;
@@ -195,7 +221,7 @@ int toob::SetRegularThreadPriority(int threadPriority, int nice /*= 0*/)
     return 0;
 
 }
-
+#endif
 
 static std::random_device rd;
 static std::mt19937 gen(rd());
@@ -209,12 +235,20 @@ inline char randomFileChar() {
 
 static bool atomic_create_file(const std::filesystem::path&filename)
 {
+#ifdef _WIN32
+    int fd = _open(filename.string().c_str(), _O_WRONLY | _O_CREAT | _O_EXCL, _S_IREAD | _S_IWRITE);
+#else
     int fd = open(filename.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0644);
+#endif
     if (fd == -1) 
     {
         return false;
     }
+#ifdef _WIN32
+    _close(fd);
+#else
     close(fd);
+#endif
     return true;
 }
 std::filesystem::path toob::TemporaryFilename(const std::string &prefix, const std::string&extension) {

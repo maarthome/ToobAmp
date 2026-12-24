@@ -263,7 +263,7 @@ void AudioThreadToBackgroundQueue::CreateThread(const std::function<void(void)> 
             if (this->schedulerPolicy == SchedulerPolicy::UnitTest)
             {
                 errno = 0;
-                int ret = nice(threadNumber);
+                int ret = toob::SetThreadNice(threadNumber);
                 if (ret < 0 && errno != 0)
                 {
                     this->StartupFailed(

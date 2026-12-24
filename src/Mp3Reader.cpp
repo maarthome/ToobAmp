@@ -38,7 +38,7 @@ AudioData Mp3Reader::Load(const std::filesystem::path &path)
     mp3dec_file_info_t info;
     info.buffer = nullptr;
 
-    int rc = mp3dec_load(&dec, path.c_str(), &info, nullptr, nullptr);
+    int rc = mp3dec_load(&dec, path.string().c_str(), &info, nullptr, nullptr);
     if (rc != 0)
     {
         throw std::runtime_error(SS("Failed to load MP3 file: " << path));

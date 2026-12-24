@@ -34,9 +34,10 @@ namespace pipedal {
         void Detach();
         ~TemporaryFile();
         const std::filesystem::path&Path()const { return path;}
-        std::string str() const { return path.c_str(); }
-        const char*c_str() const { return path.c_str(); }
+        std::string str() const { return path.string(); }
+        const char*c_str() const { pathString = path.string(); return pathString.c_str(); }
     private:
         std::filesystem::path path;
+        mutable std::string pathString;
     };
 }
